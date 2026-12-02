@@ -49,6 +49,7 @@ export function startParticleHero({ stage, layer, vignette, aura }: ParticleHero
   }
 
   const d = new Disposer();
+  let disposed = false;
 
   let width = 0;
   let height = 0;
@@ -72,10 +73,7 @@ export function startParticleHero({ stage, layer, vignette, aura }: ParticleHero
     if (!shader) throw new Error("WebGL shader allocation failed");
     shaders.push(shader);
     gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-      throw new Error(gl.getShaderInfoLog(shader) || "WebGL shader compilation failed");
-    }
+    gl.compileShader(shader); /* status is read later: asking now would block until the driver finishes */
     return shader;
   };
 
@@ -87,9 +85,6 @@ export function startParticleHero({ stage, layer, vignette, aura }: ParticleHero
     gl.attachShader(program, vertexShader);
     gl.attachShader(program, fragmentShader);
     gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      throw new Error(gl.getProgramInfoLog(program) || "WebGL program link failed");
-    }
   } catch (error) {
     console.warn(error);
     program = null;
@@ -102,29 +97,62 @@ export function startParticleHero({ stage, layer, vignette, aura }: ParticleHero
   }
   const prog = program;
 
-  const positionLocation = gl.getAttribLocation(prog, "aPosition");
-  const metaLocation = gl.getAttribLocation(prog, "aMeta");
-  const colorLocation = gl.getAttribLocation(prog, "aColor");
-  const kindLocation = gl.getAttribLocation(prog, "aKind");
-  const orbitLocation = gl.getAttribLocation(prog, "aOrbit");
-  const resolutionLocation = gl.getUniformLocation(prog, "uResolution");
-  const pointerLocation = gl.getUniformLocation(prog, "uPointer");
-  const velocityLocation = gl.getUniformLocation(prog, "uVelocity");
-  const presenceLocation = gl.getUniformLocation(prog, "uPresence");
-  const impulseLocation = gl.getUniformLocation(prog, "uImpulse");
-  const timeLocation = gl.getUniformLocation(prog, "uTime");
-  const ratioLocation = gl.getUniformLocation(prog, "uPixelRatio");
-  const moveLocation = gl.getUniformLocation(prog, "uMove");
-  const explodeLocation = gl.getUniformLocation(prog, "uExplode");
-  const zoomLocation = gl.getUniformLocation(prog, "uZoom");
-  const spinLocation = gl.getUniformLocation(prog, "uSpin");
-  const camLocation = gl.getUniformLocation(prog, "uCamZ");
-  const yawLocation = gl.getUniformLocation(prog, "uYaw");
-  const brightLocation = gl.getUniformLocation(prog, "uBright");
+  let positionLocation: number = -1;
+  let metaLocation: number = -1;
+  let colorLocation: number = -1;
+  let kindLocation: number = -1;
+  let orbitLocation: number = -1;
+  let resolutionLocation: WebGLUniformLocation | null = null;
+  let pointerLocation: WebGLUniformLocation | null = null;
+  let velocityLocation: WebGLUniformLocation | null = null;
+  let presenceLocation: WebGLUniformLocation | null = null;
+  let impulseLocation: WebGLUniformLocation | null = null;
+  let timeLocation: WebGLUniformLocation | null = null;
+  let ratioLocation: WebGLUniformLocation | null = null;
+  let moveLocation: WebGLUniformLocation | null = null;
+  let explodeLocation: WebGLUniformLocation | null = null;
+  let zoomLocation: WebGLUniformLocation | null = null;
+  let spinLocation: WebGLUniformLocation | null = null;
+  let camLocation: WebGLUniformLocation | null = null;
+  let yawLocation: WebGLUniformLocation | null = null;
+  let brightLocation: WebGLUniformLocation | null = null;
+
+  /** Waits for the driver off the main thread where supported, then reads the shader locations. */
+  const parallel = gl.getExtension("KHR_parallel_shader_compile");
+  const linkProgram = async () => {
+    while (parallel && !disposed && !gl.getProgramParameter(prog, parallel.COMPLETION_STATUS_KHR)) {
+      await new Promise((resolve) => setTimeout(resolve, 30));
+    }
+    if (disposed) return false;
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      console.warn(gl.getProgramInfoLog(prog) || "WebGL program link failed");
+      return false; /* the CSS fallback artwork stays visible */
+    }
+    positionLocation = gl.getAttribLocation(prog, "aPosition");
+    metaLocation = gl.getAttribLocation(prog, "aMeta");
+    colorLocation = gl.getAttribLocation(prog, "aColor");
+    kindLocation = gl.getAttribLocation(prog, "aKind");
+    orbitLocation = gl.getAttribLocation(prog, "aOrbit");
+    resolutionLocation = gl.getUniformLocation(prog, "uResolution");
+    pointerLocation = gl.getUniformLocation(prog, "uPointer");
+    velocityLocation = gl.getUniformLocation(prog, "uVelocity");
+    presenceLocation = gl.getUniformLocation(prog, "uPresence");
+    impulseLocation = gl.getUniformLocation(prog, "uImpulse");
+    timeLocation = gl.getUniformLocation(prog, "uTime");
+    ratioLocation = gl.getUniformLocation(prog, "uPixelRatio");
+    moveLocation = gl.getUniformLocation(prog, "uMove");
+    explodeLocation = gl.getUniformLocation(prog, "uExplode");
+    zoomLocation = gl.getUniformLocation(prog, "uZoom");
+    spinLocation = gl.getUniformLocation(prog, "uSpin");
+    camLocation = gl.getUniformLocation(prog, "uCamZ");
+    yawLocation = gl.getUniformLocation(prog, "uYaw");
+    brightLocation = gl.getUniformLocation(prog, "uBright");
+    return true;
+  };
 
   /* adaptive resolution: starts at 1.0 and only ever steps down if frames run long (never oscillates) */
   let quality = 1;
-  const pixelRatio = () => Math.min(window.devicePixelRatio || 1, coarse ? 1 : 1.25) * quality;
+  const pixelRatio = () => Math.min(window.devicePixelRatio || 1, 1) * quality;
 
   const resize = () => {
     const ratio = pixelRatio();
@@ -167,11 +195,17 @@ export function startParticleHero({ stage, layer, vignette, aura }: ParticleHero
     { passive: true },
   );
 
-  let disposed = false;
   const image = new Image();
   image.decoding = "async";
-  image.onload = () => {
-    if (disposed) return;
+  image.onload = async () => {
+    if (!(await linkProgram()) || disposed) return;
+    let sliceStart = performance.now();
+    /** Hands the main thread back about every 8ms while the geometry is built. */
+    const breathe = async () => {
+      if (performance.now() - sliceStart < 8) return;
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      sliceStart = performance.now();
+    };
     const sample = document.createElement("canvas");
     sample.width = lite ? 390 : 560;
     sample.height = Math.round(sample.width / (image.width / image.height));
@@ -198,7 +232,10 @@ export function startParticleHero({ stage, layer, vignette, aura }: ParticleHero
       RX = 0.16801,
       RY = 0.33602;
 
+    const surface: { p: Vec; meta: Vec; c: Vec }[] = [];
     for (let y = 0; y < sample.height; y += step) {
+      await breathe();
+      if (disposed) return;
       for (let x = 0; x < sample.width; x += step) {
         const index = (y * sample.width + x) * 4;
         const red = pixels[index]!;
@@ -223,10 +260,23 @@ export function startParticleHero({ stage, layer, vignette, aura }: ParticleHero
           const back = meta.slice();
           back[2] = Math.random() * Math.PI * 2;
           add([u, v, -z], back, c, [0]); /* matching back, so it never looks empty while spinning */
+          surface.push({ p: [u, v, z], meta, c }, { p: [u, v, -z], meta: back, c });
         } else {
           add([u, v, 0], meta, c, [1]); /* glowing outline */
         }
       }
+    }
+
+    /* A flat picture projected onto a sphere leaves almost no points where the front and back halves meet,
+       which showed as an empty strip while spinning. Fill only that strip with the globe's own pattern turned
+       a quarter turn (its densest part lands on the seam), fading out with distance so there is no edge. */
+    for (const [i, { p, meta, c }] of surface.entries()) {
+      if (i % 500 === 0) await breathe();
+      const q = [p[2]!, p[1]!, -p[0]!];
+      if (Math.random() >= 1 - Math.abs(q[2]!)) continue;
+      const copy = meta.slice();
+      copy[2] = Math.random() * Math.PI * 2; /* own twinkle phase, so the copy doesn't blink in step */
+      add(q, copy, c, [0]);
     }
 
     /* three tilted orbits sized and angled like the ones in the artwork (a = radius, incl, roll) */
@@ -243,7 +293,8 @@ export function startParticleHero({ stage, layer, vignette, aura }: ParticleHero
     ];
     const pickGold = () => gold[(Math.random() * gold.length) | 0]!;
     const perOrbit = lite ? 1300 : 3600;
-    orbitDefs.forEach((o) => {
+    for (const o of orbitDefs) {
+      await breathe();
       for (let i = 0; i < perOrbit; i++) {
         const core = Math.random() < 0.72;
         const jitter = core ? (Math.random() - 0.5) * 0.03 : (Math.random() - 0.5) * 0.16;
@@ -263,7 +314,9 @@ export function startParticleHero({ stage, layer, vignette, aura }: ParticleHero
           [o.a, o.incl, o.roll],
         );
       }
-    });
+    }
+    await breathe();
+    if (disposed) return;
 
     /* drifting dust around the planet */
     const dust = lite ? 900 : 2600;
@@ -284,7 +337,6 @@ export function startParticleHero({ stage, layer, vignette, aura }: ParticleHero
       );
     }
 
-    pointCount = positions.length / 3;
     const upload = (location: number, data: number[], size: number) => {
       if (location < 0) return;
       const buffer = gl.createBuffer();
@@ -305,6 +357,7 @@ export function startParticleHero({ stage, layer, vignette, aura }: ParticleHero
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
     gl.disable(gl.DEPTH_TEST);
+    pointCount = positions.length / 3; /* set last: the render loop starts drawing once this is non-zero */
     stage.classList.add("is-ready");
   };
   image.src = PLANET_IMAGE_SRC;
@@ -318,9 +371,18 @@ export function startParticleHero({ stage, layer, vignette, aura }: ParticleHero
   let lastFrame = 0;
   let avgFrame = 16.7;
   let frameCount = 0;
+  /* while the page is scrolling, leave frame time to the page: redraw the planet on every 3rd frame only.
+     Returning before gl.clear keeps the last drawn picture on screen, so nothing flickers. */
+  let scrolledAt = 0;
+  let skipped = 0;
+  d.on(window, "scroll", () => (scrolledAt = performance.now()), { passive: true });
   const render = (timestamp: number) => {
     if (hidden || pointCount === 0) {
       lastFrame = 0;
+      return;
+    }
+    if (performance.now() - scrolledAt < 180 && ++skipped % 3 !== 0) {
+      lastFrame = 0; /* skipped frames must not count as slow ones for the adaptive resolution */
       return;
     }
     const dt = lastFrame ? timestamp - lastFrame : 0;

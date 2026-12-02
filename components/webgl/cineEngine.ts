@@ -627,7 +627,11 @@ export function startCineScroll(main: HTMLElement): CineEngine | null {
     } else {
       /* glide toward the real scroll position, so wheel notches don't show as steps */
       const y = window.scrollY;
-      cur += (y - cur) * (1 - Math.exp(-dt * 11));
+      const glide = (y - cur) * (1 - Math.exp(-dt * 11));
+      /* a hard flick plays through the pages instead of skipping them: cap the speed at about 3.5 screens a
+         second, rising for very long jumps (scrollbar drag, Home / End) so they never take more than ~1s */
+      const limit = Math.max(vh * 3.5, Math.abs(y - cur) * 2.5) * dt;
+      cur += clamp(glide, -limit, limit);
       if (Math.abs(y - cur) < 0.5) cur = y;
     }
     render(cur);
