@@ -1,4 +1,4 @@
-import { ModalTrigger } from "@/components/modals/ModalTrigger";
+import { contactHref } from "@/lib/content/site";
 
 const skills = [
   { label: "Applied AI", value: 96 },
@@ -22,9 +22,9 @@ export function Employers() {
             Skip the claims and inspect the evidence. Every candidate in our network is certified, portfolio-vetted and
             matched to your use case.
           </p>
-          <ModalTrigger action="apply" track="Team training" className="button button-light button-large">
-            Access the talent network{" "}
-          </ModalTrigger>
+          <a href={contactHref("Team training enquiry")} className="button button-light button-large">
+            Contact us
+          </a>
         </div>
         <div className="talent-card">
           <div className="talent-head">

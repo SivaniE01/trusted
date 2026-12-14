@@ -1,8 +1,10 @@
-import { programs } from "@/lib/content/programs";
+import { toPrograms } from "@/lib/content/editable";
 import { site } from "@/lib/content/site";
+import { getSection } from "@/lib/server/content";
 
 /** Structured data for search engines: the academy and its courses. */
-export function JsonLd() {
+export async function JsonLd() {
+  const programs = toPrograms(await getSection("programs")).filter((program) => program.visible);
   const url = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
   const data = {
     "@context": "https://schema.org",

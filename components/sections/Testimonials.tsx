@@ -1,8 +1,10 @@
 import { clsx } from "clsx";
 import { SpatialParallax } from "@/components/webgl/SpatialParallax";
-import { testimonials } from "@/lib/content/testimonials";
+import { toTestimonials } from "@/lib/content/editable";
+import { getSection } from "@/lib/server/content";
 
-export function Testimonials() {
+export async function Testimonials() {
+  const testimonials = toTestimonials(await getSection("testimonials"));
   return (
     <section className="stories section-shell" id="spatial-testimonials">
       <div className="section-index">05 — Trusted outcomes</div>
@@ -12,7 +14,7 @@ export function Testimonials() {
       </div>
       <div className="spatial-stage" id="spatial-stage">
         {testimonials.map((t) => (
-          <div key={t.name} className={`spatial-card card-${t.position}`} data-depth={t.depth}>
+          <div key={t.position} className={`spatial-card card-${t.position}`} data-depth={t.depth}>
             <div className={clsx("card-badge", t.featured && "featured")}>{t.badge}</div>
             <blockquote style={t.quoteSize}>{t.quote}</blockquote>
             <div className="story-person">

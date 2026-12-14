@@ -22,29 +22,22 @@ test.describe("landing page", () => {
     }
   });
 
-  test("clicking a program card opens Apply with that track preselected", async ({ page }) => {
+  test("clicking a course card opens its page", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await open(page);
     await page.locator(".program-card", { hasText: "AI Leadership" }).getByRole("heading").click();
-    const dialog = page.getByRole("dialog");
-    await expect(dialog.getByRole("heading", { name: "Start your AI career move." })).toBeVisible();
-    await expect(dialog.getByRole("combobox")).toHaveValue("AI Leadership");
-    await page.keyboard.press("Escape");
-    await expect(dialog).toBeHidden();
+    await expect(page).toHaveURL(/\/courses\/ai-leadership$/);
+    await expect(page.getByRole("heading", { level: 1, name: "AI Leadership" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Contact us" })).toHaveAttribute("href", /^mailto:/);
   });
 
-  test("program cards work from the keyboard", async ({ page, isMobile }) => {
+  test("course cards work from the keyboard", async ({ page, isMobile }) => {
     test.skip(isMobile, "keyboard only");
     await page.emulateMedia({ reducedMotion: "reduce" });
     await open(page);
-    const apply = page.getByRole("button", { name: "Apply for AI Practitioner" });
-    await apply.focus();
+    await page.getByRole("link", { name: "View AI Practitioner" }).focus();
     await page.keyboard.press("Enter");
-    const dialog = page.getByRole("dialog");
-    await expect(dialog.getByRole("combobox")).toHaveValue("AI Practitioner");
-    await page.keyboard.press("Escape");
-    await expect(dialog).toBeHidden();
-    await expect(apply).toBeFocused(); // Radix returns focus to the trigger
+    await expect(page).toHaveURL(/\/courses\/ai-practitioner$/);
   });
 
   test("method portal opens, rotates and closes", async ({ page }) => {
@@ -72,6 +65,8 @@ test.describe("landing page", () => {
     test.skip(isMobile, "keyboard only");
     await open(page);
     await expect(page.locator("html")).toHaveClass(/cine/);
+    /* appears once the engine runs, so the Tab listener is attached by then (data-ready can come earlier) */
+    await expect(page.getByRole("button", { name: "Switch to standard scrolling" })).toBeAttached({ timeout: 20_000 });
     await page.keyboard.press("Tab");
     await expect(page.locator("html")).not.toHaveClass(/cine/);
   });
@@ -87,30 +82,27 @@ test.describe("landing page", () => {
   });
 });
 
-test.describe("lead capture (needs the database)", () => {
-  test("apply flow saves a lead", async ({ page }) => {
+test.describe("buying (needs the database)", () => {
+  test("adding a course while signed out asks to sign in", async ({ page }) => {
     test.skip(!(await databaseUp(page)), "database not configured");
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await open(page);
-    await page.getByRole("button", { name: "Apply now" }).first().click();
-    const dialog = page.getByRole("dialog");
-    await dialog.getByPlaceholder("Alex Morgan").fill("E2E Tester");
-    await dialog.getByPlaceholder("alex@company.com").fill(`e2e+${Date.now()}@example.com`);
-    await dialog.getByRole("button", { name: /request my roadmap/i }).click();
-    await expect(dialog.getByRole("heading", { name: "You’re on the list." })).toBeVisible({ timeout: 20_000 });
+    await page.goto("/courses/python-for-ai");
+    await page.getByRole("button", { name: "Enrol now" }).click();
+    await expect(page).toHaveURL(/\/sign-in\?next=%2Fcourses%2Fpython-for-ai%3Fadd%3D1$/);
   });
 
-  test("assessment recommends a track and leads into Apply", async ({ page }) => {
+  test("assessment recommends a course and links to it", async ({ page }) => {
     test.skip(!(await databaseUp(page)), "database not configured");
     await page.emulateMedia({ reducedMotion: "reduce" });
     await open(page);
-    await page.getByRole("button", { name: "Free assessment" }).click();
+    await page
+      .locator("#faq")
+      .getByRole("button", { name: /take the assessment/i })
+      .click();
     const dialog = page.getByRole("dialog");
     await dialog.getByRole("button", { name: /every day/i }).click();
     await dialog.getByRole("button", { name: /lead ai strategy/i }).click(); // 2 + 2 + 1 = 5 → AI Leadership
     await dialog.getByRole("button", { name: /comfortable with tools/i }).click();
-    await expect(dialog.getByRole("heading", { name: "AI Leadership" })).toBeVisible({ timeout: 20_000 });
-    await dialog.getByRole("button", { name: /reserve a conversation/i }).click();
-    await expect(page.getByRole("dialog").getByRole("combobox")).toHaveValue("AI Leadership");
+    await dialog.getByRole("link", { name: "View AI Leadership" }).click({ timeout: 20_000 });
+    await expect(page).toHaveURL(/\/courses\/ai-leadership$/);
   });
 });

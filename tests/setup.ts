@@ -9,8 +9,8 @@ afterEach(() => {
   cleanup();
 });
 
-// jsdom lacks these browser APIs used by the UI.
-if (!window.matchMedia) {
+// jsdom lacks these browser APIs used by the UI (skipped for tests that run in the node environment).
+if (typeof window !== "undefined" && !window.matchMedia) {
   window.matchMedia = (query: string) =>
     ({
       matches: false,

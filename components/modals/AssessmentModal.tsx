@@ -4,13 +4,10 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { useRef, useState } from "react";
 import { Turnstile } from "@/components/modals/Turnstile";
 import { submitAssessment, type AssessmentOutcome } from "@/lib/actions/submitAssessment";
+import { programs } from "@/lib/content/programs";
 import { quizQuestions } from "@/lib/content/quiz";
-import type { Track } from "@/lib/content/tracks";
 
-type Props = {
-  onClose: () => void;
-  onApply: (track: Track, options: { assessmentId: string | null }) => void;
-};
+type Props = { onClose: () => void };
 
 type Phase =
   | { kind: "question"; step: number }
@@ -20,7 +17,7 @@ type Phase =
 
 const total = quizQuestions.length;
 
-export function AssessmentModal({ onClose, onApply }: Props) {
+export function AssessmentModal({ onClose }: Props) {
   const [phase, setPhase] = useState<Phase>({ kind: "question", step: 0 });
   /* Turnstile tokens are single-use: each attempt gets a fresh widget */
   const [attempt, setAttempt] = useState(0);
@@ -92,13 +89,12 @@ export function AssessmentModal({ onClose, onApply }: Props) {
                     <h2>{phase.outcome.track}</h2>
                   </Dialog.Title>
                   <p>{phase.outcome.blurb}</p>
-                  <button
-                    type="button"
+                  <a
                     className="button button-gold"
-                    onClick={() => onApply(phase.outcome.track, { assessmentId: phase.outcome.id })}
+                    href={`/courses/${programs.find((p) => p.track === phase.outcome.track)?.slug}`}
                   >
-                    Reserve a conversation <span></span>
-                  </button>
+                    View {phase.outcome.track}
+                  </a>
                   <button type="button" className="text-button" onClick={retake}>
                     Retake assessment
                   </button>

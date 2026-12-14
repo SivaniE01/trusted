@@ -24,3 +24,6 @@ export const site = {
     { href: "#employers", label: "For employers" },
   ],
 } as const;
+
+/** Courses without a price, and team training, are arranged by email. */
+export const contactHref = (subject: string) => `mailto:${site.contactEmail}?subject=${encodeURIComponent(subject)}`;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { AnchorLink } from "@/components/layout/AnchorLink";
 import { useModals } from "@/components/modals/ModalProvider";
 import { prefersReducedMotion } from "@/lib/motion/env";
 
@@ -54,7 +55,7 @@ function makeRoller(el: HTMLElement, digits: number, suffix: string, final: stri
 }
 
 export function HeroSequence({ copy }: { copy: string }) {
-  const { openApply, openAssessment } = useModals();
+  const { openAssessment } = useModals();
   const typedRef = useRef<HTMLSpanElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
   const proofRef = useRef<HTMLDivElement>(null);
@@ -166,9 +167,9 @@ export function HeroSequence({ copy }: { copy: string }) {
         <span aria-hidden="true" ref={typedRef} />
       </p>
       <div className="hero-actions hero-actions-animated" ref={actionsRef}>
-        <button type="button" className="button button-gold button-large" onClick={() => openApply()}>
-          Find your program{" "}
-        </button>
+        <AnchorLink href="/#programs" className="button button-gold button-large">
+          Browse courses
+        </AnchorLink>
         <button type="button" className="button button-ghost button-large" onClick={openAssessment}>
           <span className="play-dot" aria-hidden="true">
             ◆

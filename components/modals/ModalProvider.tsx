@@ -2,34 +2,24 @@
 
 import dynamic from "next/dynamic";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { DEFAULT_TRACK, type Track } from "@/lib/content/tracks";
 
-const loadApply = () => import("@/components/modals/ApplyModal");
 const loadAssessment = () => import("@/components/modals/AssessmentModal");
 const loadPortal = () => import("@/components/modals/MethodPortal");
 
-const ApplyModal = dynamic(() => loadApply().then((m) => m.ApplyModal), { ssr: false });
 const AssessmentModal = dynamic(() => loadAssessment().then((m) => m.AssessmentModal), { ssr: false });
 const MethodPortal = dynamic(() => loadPortal().then((m) => m.MethodPortal), { ssr: false });
 
-type ApplyOptions = { assessmentId?: string | null };
-
 type ModalApi = {
-  openApply: (track?: Track, options?: ApplyOptions) => void;
   openAssessment: () => void;
   openPortal: () => void;
   close: () => void;
 };
 
-type ModalState =
-  | { kind: "none" }
-  | { kind: "apply"; track: Track; assessmentId: string | null; key: number }
-  | { kind: "assessment"; key: number }
-  | { kind: "portal"; key: number };
+type ModalState = { kind: "none" } | { kind: "assessment"; key: number } | { kind: "portal"; key: number };
 
 const ModalContext = createContext<ModalApi | null>(null);
 
-/** Owns which modal is open. Buttons call openApply(track) / openAssessment() / openPortal() directly. */
+/** Owns which modal is open. Buttons call openAssessment() / openPortal() directly. */
 export function ModalProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<ModalState>({ kind: "none" });
 
@@ -37,7 +27,7 @@ export function ModalProvider({ children }: { children: ReactNode }) {
      so the first click opens instantly. data-ready marks the page as interactive (used by e2e tests). */
   useEffect(() => {
     document.documentElement.dataset.ready = "true";
-    const preload = () => void Promise.all([loadApply(), loadAssessment(), loadPortal()]);
+    const preload = () => void Promise.all([loadAssessment(), loadPortal()]);
     /* Safari has no requestIdleCallback */
     if (typeof window.requestIdleCallback === "function") {
       const id = window.requestIdleCallback(preload, { timeout: 3000 });
@@ -48,7 +38,7 @@ export function ModalProvider({ children }: { children: ReactNode }) {
   }, []);
 
   /* Radix returns focus to its own <Dialog.Trigger>; our modals open from anywhere, so we remember the
-     element that opened the first modal in a chain (e.g. assessment → apply) and restore focus to it. */
+     element that opened the first modal in a chain (e.g. portal → assessment) and restore focus to it. */
   const opener = useRef<HTMLElement | null>(null);
   const rememberOpener = () => {
     if (state.kind !== "none") return;
@@ -68,10 +58,6 @@ export function ModalProvider({ children }: { children: ReactNode }) {
   }, [state.kind]);
 
   const close = useCallback(() => setState({ kind: "none" }), []);
-  const openApply = (track: Track = DEFAULT_TRACK, options?: ApplyOptions) => {
-    rememberOpener();
-    setState({ kind: "apply", track, assessmentId: options?.assessmentId ?? null, key: Date.now() });
-  };
   const openAssessment = () => {
     rememberOpener();
     setState({ kind: "assessment", key: Date.now() });
@@ -81,15 +67,12 @@ export function ModalProvider({ children }: { children: ReactNode }) {
     setState({ kind: "portal", key: Date.now() });
   };
 
-  const api: ModalApi = { openApply, openAssessment, openPortal, close };
+  const api: ModalApi = { openAssessment, openPortal, close };
 
   return (
     <ModalContext.Provider value={api}>
       {children}
-      {state.kind === "apply" && (
-        <ApplyModal key={state.key} defaultTrack={state.track} assessmentId={state.assessmentId} onClose={close} />
-      )}
-      {state.kind === "assessment" && <AssessmentModal key={state.key} onClose={close} onApply={openApply} />}
+      {state.kind === "assessment" && <AssessmentModal key={state.key} onClose={close} />}
       {state.kind === "portal" && <MethodPortal key={state.key} onClose={close} />}
     </ModalContext.Provider>
   );

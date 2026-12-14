@@ -1,6 +1,8 @@
-import { outcomes } from "@/lib/content/outcomes";
+import { toOutcomes } from "@/lib/content/editable";
+import { getSection } from "@/lib/server/content";
 
-export function Outcomes() {
+export async function Outcomes() {
+  const outcomes = toOutcomes(await getSection("outcomes"));
   return (
     <section className="outcomes section-shell" id="outcomes">
       <div className="section-heading compact">
@@ -16,7 +18,7 @@ export function Outcomes() {
       </div>
       <div className="project-grid">
         {outcomes.map((outcome, i) => (
-          <article key={outcome.title}>
+          <article key={i}>
             <div className="project-top">
               <span>{String(i + 1).padStart(2, "0")}</span>
             </div>

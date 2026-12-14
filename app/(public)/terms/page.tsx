@@ -11,23 +11,31 @@ export const metadata: Metadata = {
 // TODO(legal): draft website terms. Programme enrolment terms are separate. Have both reviewed before launch.
 export default function TermsPage() {
   return (
-    <LegalPage eyebrow="Legal" title="Terms of use" updated="20 November 2026">
+    <LegalPage eyebrow="Legal" title="Terms of use" updated="14 December 2026">
       <p>
-        These terms apply when you use the TrustedtrAiner website. By using the site you agree to them. Enrolling on a
-        programme is covered by separate terms that we’ll share before you commit.
+        These terms apply when you use the TrustedtrAiner website. By using the site you agree to them. Buying a course
+        online is also covered by the section below.
       </p>
 
       <h2>Using this site</h2>
       <p>
-        You may browse the site and submit the application and assessment forms for your own personal or business use.
-        Please don’t misuse the site, for example by submitting false information, attempting to disrupt it or trying to
-        access it by automated means.
+        You may browse the site and take the assessment, create an account and buy courses for your own personal or
+        business use. Please don’t misuse the site, for example by submitting false information, attempting to disrupt
+        it or trying to access it by automated means.
       </p>
 
       <h2>Programme information</h2>
       <p>
-        We work to keep programme descriptions, schedules and prices accurate, but they may change. Submitting the
-        application form is a request for a conversation, not a booking. Prices shown are in pounds sterling.
+        We work to keep programme descriptions, schedules and prices accurate, but they may change. Prices shown are in
+        pounds sterling.
+      </p>
+
+      {/* TODO(legal): refund, cancellation and VAT terms must be added before taking live payments */}
+      <h2>Buying a course</h2>
+      <p>
+        You need an account with a confirmed email address to buy a course. The price you pay is the one shown in your
+        cart when you go to pay. Payment is taken securely by Stripe, and your place is confirmed once the payment
+        succeeds.
       </p>
 
       <h2>Outcomes</h2>

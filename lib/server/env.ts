@@ -11,6 +11,10 @@ const envSchema = z.object({
   EMAIL_FROM: z.string().default(""),
   LEADS_NOTIFY_EMAIL: z.string().default(""),
   TURNSTILE_SECRET_KEY: z.string().default(""),
+  /* Optional here so the public site runs without them; lib/server/auth.ts and stripe.ts require them. */
+  STRIPE_SECRET_KEY: z.string().default(""),
+  STRIPE_WEBHOOK_SECRET: z.string().default(""),
+  BETTER_AUTH_SECRET: z.string().default(""),
   NEXT_PUBLIC_SITE_URL: z.url().default("http://localhost:3000"),
 });
 

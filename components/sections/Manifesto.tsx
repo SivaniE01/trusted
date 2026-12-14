@@ -1,7 +1,8 @@
 import { ModalTrigger } from "@/components/modals/ModalTrigger";
-import { site } from "@/lib/content/site";
+import { getSection } from "@/lib/server/content";
 
-export function Manifesto() {
+export async function Manifesto() {
+  const metrics = (await getSection("metrics")) as { value: string; label: string }[];
   return (
     <section className="manifesto section-shell">
       <div className="section-index">01 — The shift</div>
@@ -30,8 +31,8 @@ export function Manifesto() {
         </div>
       </div>
       <div className="metric-rail">
-        {site.metrics.map((metric) => (
-          <div key={metric.value}>
+        {metrics.map((metric, i) => (
+          <div key={i}>
             <strong>{metric.value}</strong>
             <span>{metric.label}</span>
           </div>

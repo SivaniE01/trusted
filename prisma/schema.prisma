@@ -1,5 +1,6 @@
-// Site scope (35 man-days): Lead + AssessmentResponse.
-// Back-office models (AdminUser, Program, Faq, Testimonial, Outcome, SiteContent) are added in the ★ scope.
+// Site scope: Lead + AssessmentResponse.
+// Accounts: User, Session, Account, Verification (Better Auth's core tables) for both students and the team.
+// Editable website text: SiteContent.
 
 generator client {
   provider = "prisma-client"
@@ -41,4 +42,135 @@ model AssessmentResponse {
   leadId    String?
   lead      Lead?    @relation(fields: [leadId], references: [id])
   createdAt DateTime @default(now())
+}
+
+enum Role {
+  STUDENT
+  EDITOR
+  ADMIN
+}
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  role          Role      @default(STUDENT)
+  disabled      Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+  cartItems     CartItem[]
+  orders        Order[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountId             String
+  providerId            String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+/// Website text edited in the admin portal: one row per section (see lib/content/editable.ts).
+/// A section with no row shows the defaults in lib/content/.
+model SiteContent {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+/// One of each course per person; no quantities.
+model CartItem {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseSlug String
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, courseSlug])
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FAILED
+  EXPIRED
+  REFUNDED
+}
+
+/// Only the Stripe webhook moves an order out of PENDING. A PAID order's items are the enrolments.
+model Order {
+  id                    String      @id @default(cuid())
+  userId                String
+  /// Restrict: payment records must not disappear with an account.
+  user                  User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  status                OrderStatus @default(PENDING)
+  totalPence            Int
+  refundedPence         Int         @default(0)
+  stripeSessionId       String?     @unique
+  stripePaymentIntentId String?     @unique
+  receiptUrl            String?
+  paidAt                DateTime?
+  createdAt             DateTime    @default(now())
+  updatedAt             DateTime    @updatedAt
+  items                 OrderItem[]
+
+  @@index([userId])
+  @@index([status, createdAt])
+}
+
+/// Name and price are copied at purchase time, so later edits don't rewrite history.
+model OrderItem {
+  id         String @id @default(cuid())
+  orderId    String
+  order      Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  courseSlug String
+  name       String
+  pricePence Int
+
+  @@index([orderId])
 }

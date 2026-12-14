@@ -1,0 +1,137 @@
+/* Admin portal. Plain (unlayered) CSS so it wins over the marketing site's element styles. */
+.admin-shell {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 20px 96px;
+}
+.admin-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+.admin-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  flex: 1;
+  font-size: 14px;
+  color: var(--muted);
+}
+.admin-nav a:hover {
+  color: var(--gold-bright);
+}
+.admin-title {
+  margin: 32px 0 6px;
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+.admin-lead {
+  margin: 0 0 24px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.admin-panel {
+  border: 1px solid var(--line);
+  background: var(--ink-soft);
+  padding: 20px;
+  margin-bottom: 16px;
+  min-width: 0;
+}
+.admin-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+.admin-stat strong {
+  display: block;
+  font-size: 34px;
+  font-weight: 500;
+  color: var(--gold-bright);
+}
+.admin-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.admin-shell label {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.admin-shell input:not([type="checkbox"]),
+.admin-shell select,
+.admin-shell textarea {
+  border: 1px solid var(--line);
+  background: #14130f;
+  color: var(--cream);
+  font: inherit;
+  font-size: 14px;
+  padding: 9px 12px;
+  color-scheme: dark;
+  min-width: 0;
+}
+.admin-shell textarea {
+  min-height: 84px;
+  resize: vertical;
+}
+.admin-shell :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--gold);
+}
+.admin-button {
+  border: 1px solid var(--line-gold);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cream);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 8px 16px;
+}
+.admin-button-primary {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #080603;
+  font-weight: 650;
+}
+.admin-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.admin-scroll {
+  overflow-x: auto;
+}
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.admin-table th,
+.admin-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 12px 14px 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.admin-table th {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+}
+.admin-link {
+  color: var(--gold-bright);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

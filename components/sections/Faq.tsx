@@ -1,8 +1,10 @@
 import { ModalTrigger } from "@/components/modals/ModalTrigger";
 import { FaqList } from "@/components/sections/FaqList";
-import { faqs } from "@/lib/content/faqs";
+import { toFaqs } from "@/lib/content/editable";
+import { getSection } from "@/lib/server/content";
 
-export function Faq() {
+export async function Faq() {
+  const faqs = toFaqs(await getSection("faqs"));
   return (
     <section className="faq section-shell" id="faq">
       <div className="faq-heading">

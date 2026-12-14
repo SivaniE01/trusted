@@ -1,5 +1,5 @@
 import { HeroSequence } from "@/components/sections/HeroSequence";
-import { site } from "@/lib/content/site";
+import { getSection } from "@/lib/server/content";
 
 /**
  * Adds .is-visible as soon as the hero is parsed, so the headline animates in before hydration
@@ -7,8 +7,8 @@ import { site } from "@/lib/content/site";
  */
 const revealEarly = `requestAnimationFrame(function(){var h=document.getElementById("top");if(h)h.classList.add("is-visible")})`;
 
-export function Hero() {
-  const { hero } = site;
+export async function Hero() {
+  const [hero] = (await getSection("hero")) as Record<"availability" | "kicker" | "line1" | "line2" | "copy", string>[];
   return (
     <>
       <section className="hero" id="top" suppressHydrationWarning>

@@ -2,9 +2,8 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ submitApplication: vi.fn(), submitAssessment: vi.fn() }));
+const mocks = vi.hoisted(() => ({ submitAssessment: vi.fn() }));
 
-vi.mock("@/lib/actions/submitApplication", () => ({ submitApplication: mocks.submitApplication }));
 vi.mock("@/lib/actions/submitAssessment", () => ({ submitAssessment: mocks.submitAssessment }));
 // Turnstile can't load in jsdom: emit a token immediately.
 vi.mock("@/components/modals/Turnstile", async () => {
@@ -20,7 +19,6 @@ vi.mock("@/components/modals/Turnstile", async () => {
 });
 
 import { MobileMenu } from "@/components/layout/MobileMenu";
-import { ApplyModal } from "@/components/modals/ApplyModal";
 import { AssessmentModal } from "@/components/modals/AssessmentModal";
 import { FaqList } from "@/components/sections/FaqList";
 import { faqs } from "@/lib/content/faqs";
@@ -54,82 +52,32 @@ describe("FaqList", () => {
 
 describe("MobileMenu", () => {
   it("is hidden and inert when closed", () => {
-    const { container } = render(<MobileMenu open={false} onNavigate={() => {}} onApply={() => {}} />);
+    const { container } = render(<MobileMenu open={false} onNavigate={() => {}} />);
     const menu = container.querySelector("#mobile-menu");
     expect(menu).toHaveAttribute("aria-hidden", "true");
     expect(menu).toHaveAttribute("inert");
   });
 
-  it("closes on navigation and opens Apply", async () => {
+  it("closes on navigation and links to the courses, cart and account", async () => {
     const user = userEvent.setup();
     const onNavigate = vi.fn();
-    const onApply = vi.fn();
-    render(<MobileMenu open onNavigate={onNavigate} onApply={onApply} />);
+    render(<MobileMenu open onNavigate={onNavigate} />);
     await user.click(screen.getByRole("link", { name: /programs/i }));
     expect(onNavigate).toHaveBeenCalled();
-    await user.click(screen.getByRole("button", { name: /apply now/i }));
-    expect(onApply).toHaveBeenCalled();
-  });
-});
-
-describe("ApplyModal", () => {
-  it("preselects the track it was opened with", () => {
-    render(<ApplyModal defaultTrack="AI Leadership" assessmentId={null} onClose={() => {}} />);
-    expect(screen.getByRole("combobox")).toHaveValue("AI Leadership");
-  });
-
-  it("shows inline validation errors without calling the server", async () => {
-    const user = userEvent.setup();
-    render(<ApplyModal defaultTrack="AI Practitioner" assessmentId={null} onClose={() => {}} />);
-    await user.click(screen.getByRole("button", { name: /request my roadmap/i }));
-    expect(await screen.findByText(/please enter your name/i)).toBeInTheDocument();
-    expect(mocks.submitApplication).not.toHaveBeenCalled();
-  });
-
-  it("submits valid details and shows the success screen", async () => {
-    mocks.submitApplication.mockResolvedValue({ ok: true, data: null });
-    const user = userEvent.setup();
-    render(<ApplyModal defaultTrack="Certified AI Engineer" assessmentId="resp_1" onClose={() => {}} />);
-    await user.type(screen.getByPlaceholderText("Alex Morgan"), "Priya R");
-    await user.type(screen.getByPlaceholderText("alex@company.com"), "priya@example.com");
-    await user.click(screen.getByRole("button", { name: /request my roadmap/i }));
-
-    expect(await screen.findByRole("heading", { name: /you’re on the list/i })).toBeInTheDocument();
-    expect(mocks.submitApplication).toHaveBeenCalledWith(
-      expect.objectContaining({
-        name: "Priya R",
-        email: "priya@example.com",
-        track: "Certified AI Engineer",
-        turnstileToken: "test-token",
-        assessmentId: "resp_1",
-      }),
-    );
-  });
-
-  it("shows server errors inline", async () => {
-    mocks.submitApplication.mockResolvedValue({
-      ok: false,
-      errors: {},
-      message: "Too many requests. Please try again in a few minutes.",
-    });
-    const user = userEvent.setup();
-    render(<ApplyModal defaultTrack="Certified AI Engineer" assessmentId={null} onClose={() => {}} />);
-    await user.type(screen.getByPlaceholderText("Alex Morgan"), "Priya R");
-    await user.type(screen.getByPlaceholderText("alex@company.com"), "priya@example.com");
-    await user.click(screen.getByRole("button", { name: /request my roadmap/i }));
-    expect(await screen.findByRole("alert")).toHaveTextContent(/too many requests/i);
+    expect(screen.getByRole("link", { name: /browse courses/i })).toHaveAttribute("href", "/#programs");
+    expect(screen.getByRole("link", { name: /cart/i })).toHaveAttribute("href", "/cart");
+    expect(screen.getByRole("link", { name: /my account/i })).toHaveAttribute("href", "/account");
   });
 });
 
 describe("AssessmentModal", () => {
-  it("walks through 3 questions, scores on the server and hands off to Apply", async () => {
+  it("walks through 3 questions, scores on the server and links to the recommended course", async () => {
     mocks.submitAssessment.mockResolvedValue({
       ok: true,
       data: { id: "resp_9", track: "AI Leadership", blurb: "Translate your experience…" },
     });
-    const onApply = vi.fn();
     const user = userEvent.setup();
-    render(<AssessmentModal onClose={() => {}} onApply={onApply} />);
+    render(<AssessmentModal onClose={() => {}} />);
 
     expect(screen.getByText("1/3")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /every day/i }));
@@ -140,8 +88,7 @@ describe("AssessmentModal", () => {
     expect(await screen.findByRole("heading", { name: "AI Leadership" })).toBeInTheDocument();
     expect(mocks.submitAssessment).toHaveBeenCalledWith({ answers: [2, 2, 2], turnstileToken: "test-token" });
 
-    await user.click(screen.getByRole("button", { name: /reserve a conversation/i }));
-    expect(onApply).toHaveBeenCalledWith("AI Leadership", { assessmentId: "resp_9" });
+    expect(screen.getByRole("link", { name: /view ai leadership/i })).toHaveAttribute("href", "/courses/ai-leadership");
   });
 
   it("can retake the assessment", async () => {
@@ -150,7 +97,7 @@ describe("AssessmentModal", () => {
       data: { id: "resp_1", track: "AI Practitioner", blurb: "Build confident foundations…" },
     });
     const user = userEvent.setup();
-    render(<AssessmentModal onClose={() => {}} onApply={() => {}} />);
+    render(<AssessmentModal onClose={() => {}} />);
     for (const answer of [/almost never/i, /work faster/i, /non-technical/i]) {
       await user.click(screen.getByRole("button", { name: answer }));
     }
@@ -165,7 +112,7 @@ describe("state classes (regression: formatter once merged them into the base cl
     const { PortalStage } = await import("@/components/modals/PortalStage");
     const { container } = render(
       <>
-        <MobileMenu open onNavigate={() => {}} onApply={() => {}} />
+        <MobileMenu open onNavigate={() => {}} />
         <PortalStage current={1} />
       </>,
     );

@@ -1,3 +1,4 @@
+import { AnchorLink } from "@/components/layout/AnchorLink";
 import { ModalTrigger } from "@/components/modals/ModalTrigger";
 
 export function FinalCta() {
@@ -16,9 +17,9 @@ export function FinalCta() {
         <ModalTrigger action="assessment" className="button button-gold button-large">
           Find my route{" "}
         </ModalTrigger>
-        <ModalTrigger action="apply" className="button button-ghost button-large">
-          Apply directly
-        </ModalTrigger>
+        <AnchorLink href="/#programs" className="button button-ghost button-large">
+          Browse courses
+        </AnchorLink>
       </div>
     </section>
   );

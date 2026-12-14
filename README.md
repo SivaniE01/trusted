@@ -32,6 +32,36 @@ pnpm dev                        # http://localhost:3000
 replace them before launch. For Gmail, use an **App Password** (Google account → Security → App passwords),
 not the account password. Without SMTP credentials, emails are logged to the console instead of sent.
 
+## Accounts
+
+Students and the team sign in with email and password ([Better Auth](https://www.better-auth.com)); new accounts
+are students and must confirm their email. Set `BETTER_AUTH_SECRET`, and make sure `NEXT_PUBLIC_SITE_URL`
+matches the address you browse. Without SMTP credentials the confirmation and reset links are printed to the
+server log.
+
+The admin portal is at `/admin`. To create the first admin, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env.local`
+and run `pnpm admin:create`. Admins manage everything; editors manage leads and website text. The editable sections
+are defined in `lib/content/editable.ts`; saving one updates the live page.
+
+- `lib/server/auth.ts` — configuration (bot check and rate limits live on the `/api/auth/*` endpoints).
+- `lib/server/session.ts` — `requireUser()` / `requireRole()`. Every protected page and Server Action must call
+  one; `proxy.ts` only redirects visitors with no session cookie and is not a security check.
+
+## Buying a course
+
+Course card → `/courses/[slug]` → **Enrol now** (sign-in happens here) → `/cart` → Stripe Checkout →
+`/checkout/success`. Only the webhook (`app/api/stripe/webhook`) marks an order paid.
+
+Set `STRIPE_SECRET_KEY` (`sk_test_…`) and `STRIPE_WEBHOOK_SECRET`. Locally, run the Stripe CLI and copy the
+`whsec_…` it prints:
+
+```bash
+stripe listen --forward-to localhost:3000/api/stripe/webhook
+```
+
+In production add a webhook for `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
+`checkout.session.async_payment_failed`, `checkout.session.expired` and `charge.refunded`.
+
 ## Scripts
 
 | Command                         | Does                                               |
@@ -58,8 +88,8 @@ not the account password. Without SMTP credentials, emails are logged to the con
   - Each exports a `start…()` that returns a cleanup function; React islands (`ParticleStage`, `CineScroll`,
     `SpatialParallax`) load them after hydration.
   - `lib/motion/journey.ts` links the scroll timeline to the planet (replaces the POC's `window.__planetJourney`).
-- `components/modals/` — `ModalProvider` exposes `openApply(track)`, `openAssessment()`, `openPortal()`.
-- `lib/actions/` — Server Actions for both forms: validate → rate-limit → Turnstile → save → email.
+- `components/modals/` — `ModalProvider` exposes `openAssessment()` and `openPortal()`.
+- `lib/actions/` — Server Actions: the assessment, cart, checkout and admin edits.
   Secrets are only read in `lib/server/*` (all `server-only`).
 
 ### Accessibility notes
