@@ -27,7 +27,7 @@
 
 .faq-list article > button {
   text-align: left;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   background: 0 0;
   border: 0;
   grid-template-columns: 48px 1fr auto;

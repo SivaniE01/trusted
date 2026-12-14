@@ -41,7 +41,7 @@
 .modal-close {
   border: 1px solid var(--line);
   color: #9b968d;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   background: #ffffff06;
   border-radius: 50%;
   place-items: center;
@@ -100,7 +100,7 @@
 .answer-list button {
   border: 1px solid var(--line);
   text-align: left;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   background: #ffffff06;
   grid-template-columns: 38px 1fr auto;
   align-items: center;
@@ -176,7 +176,7 @@
 
 .text-button {
   color: #7d786f;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   background: 0 0;
   border: 0;
   margin-top: 15px;

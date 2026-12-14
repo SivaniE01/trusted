@@ -18,17 +18,17 @@ export const SCENE_INDEX = {
   hero: 0,
   programs: 1,
   manifesto: 2,
-  portal: 3,
-  method: 4,
-  outcomes: 5,
-  employers: 6,
-  stories: 7,
-  faq: 8,
-  finalCta: 9,
+  method: 3,
+  outcomes: 4,
+  employers: 5,
+  stories: 6,
+  faq: 7,
+  finalCta: 8,
 } as const;
 
-const PORTAL = SCENE_INDEX.portal;
-/** The slide with the "See how the academy works" button, which flies from there into the portal. */
+/** The academy portal is no longer a scroll scene: it only opens (as a modal) when the button is clicked. */
+const PORTAL = -1;
+/** The slide with the "See how the academy works" button. */
 const MANIFESTO = SCENE_INDEX.manifesto;
 
 /**
@@ -55,22 +55,21 @@ const ANCHORS: Record<string, number> = {
   "#top": 0,
   "#signal": 1,
   "#programs": 1,
-  "#method": 4,
-  "#outcomes": 5,
-  "#employers": 6,
-  "#spatial-testimonials": 7,
-  "#faq": 8,
+  "#method": 3,
+  "#outcomes": 4,
+  "#employers": 5,
+  "#spatial-testimonials": 6,
+  "#faq": 7,
 };
 
 type KidSpec = { sel: string; dx: number[]; dy: number[]; op: boolean; sc: number };
 const KID_SPECS: Record<number, KidSpec> = {
-  1: { sel: ".program-card", dx: [-60, 0, 60], dy: [110, 150, 110], op: true, sc: 0.08 },
   2: { sel: ".metric-rail > div", dx: [0, 0, 0], dy: [70, 70, 70], op: true, sc: 0.06 },
-  4: { sel: ".method-visual", dx: [-160], dy: [0], op: true, sc: 0.25 },
-  5: { sel: ".project-grid article", dx: [0, 0, 0, 0], dy: [90, 90, 90, 90], op: true, sc: 0.05 },
-  6: { sel: ".talent-card", dx: [160], dy: [0], op: true, sc: 0.06 },
-  7: { sel: ".spatial-card", dx: [-170, 0, 170], dy: [50, 120, 50], op: false, sc: 0.1 },
-  8: { sel: ".faq-list article", dx: [70, 70, 70, 70], dy: [0, 0, 0, 0], op: true, sc: 0 },
+  3: { sel: ".method-visual", dx: [-160], dy: [0], op: true, sc: 0.25 },
+  4: { sel: ".project-grid article", dx: [0, 0, 0, 0], dy: [90, 90, 90, 90], op: true, sc: 0.05 },
+  5: { sel: ".talent-card", dx: [160], dy: [0], op: true, sc: 0.06 },
+  6: { sel: ".spatial-card", dx: [-170, 0, 170], dy: [50, 120, 50], op: false, sc: 0.1 },
+  7: { sel: ".faq-list article", dx: [70, 70, 70, 70], dy: [0, 0, 0, 0], op: true, sc: 0 },
 };
 
 type Pose = { x?: number; y?: number; z?: number; rx?: number; ry?: number; s?: number; b?: number; clip?: string };
@@ -78,7 +77,6 @@ type Pose = { x?: number; y?: number; z?: number; rx?: number; ry?: number; s?: 
 const enterLeave = (a: number, l: number): Pose => ({ y: a - l, s: 1 - 0.03 * a - 0.03 * l, b: 0 });
 const FX: ((a: number, l: number) => Pose)[] = [
   (_a, l) => ({ y: -l, s: 1 - 0.04 * l, b: 0 }),
-  enterLeave,
   enterLeave,
   enterLeave,
   enterLeave,
@@ -307,8 +305,10 @@ export function startCineScroll(main: HTMLElement): CineEngine | null {
       }
       const p = (FX[i] ?? enterLeave)(1 - n, l);
       const k = mob ? 0 : 1;
-      const tiltX = -my * 2.4,
-        tiltY = mx * 3.4;
+      /* the course cards must stay still under the mouse, so their slide doesn't tilt with it */
+      const still = i === SCENE_INDEX.programs;
+      const tiltX = still ? 0 : -my * 2.4,
+        tiltY = still ? 0 : mx * 3.4;
       const tf =
         "translate3d(" +
         ((p.x || 0) * (mob ? 0.5 : 1)).toFixed(1) +
@@ -335,7 +335,7 @@ export function startCineScroll(main: HTMLElement): CineEngine | null {
         }
       }
       /* glow on "See how the academy works" just before the camera flies into it */
-      if (i === MANIFESTO && focusBtn) {
+      if (i === MANIFESTO && focusBtn && focusWrap) {
         const fo = clamp((y - s.end + T * 0.3) / (T * 0.5));
         const fs =
           fo > 0.01
@@ -706,7 +706,7 @@ export function startCineScroll(main: HTMLElement): CineEngine | null {
       { passive: true },
     );
     /* cards tilt toward the cursor */
-    document.querySelectorAll<HTMLElement>(".program-card, .project-grid article").forEach((card) => {
+    document.querySelectorAll<HTMLElement>(".project-grid article").forEach((card) => {
       if (card.parentElement) setStyle(card.parentElement, "perspective", "1100px");
       d.on(card, "pointermove", (e) => {
         const r = card.getBoundingClientRect();
@@ -797,9 +797,7 @@ export function startCineScroll(main: HTMLElement): CineEngine | null {
   /* extra 3D life: cards and panels lean toward the mouse, each at its own depth */
   if (finePointer) {
     const leaners = Array.from(
-      document.querySelectorAll<HTMLElement>(
-        ".program-card, .talent-card, .project-grid article, .method-visual, .faq-list article",
-      ),
+      document.querySelectorAll<HTMLElement>(".talent-card, .project-grid article, .method-visual, .faq-list article"),
     ).map((el, i) => ({ el, d: 0.6 + (i % 3) * 0.25, last: "" }));
     leaners.forEach((o) => {
       if (o.el.parentElement) setStyle(o.el.parentElement, "perspective", "1100px");

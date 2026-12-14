@@ -7,7 +7,6 @@ import { Hero } from "@/components/sections/Hero";
 import { Manifesto } from "@/components/sections/Manifesto";
 import { Method } from "@/components/sections/Method";
 import { Outcomes } from "@/components/sections/Outcomes";
-import { CineFocusPill, PortalScroll } from "@/components/sections/PortalScroll";
 import { Programs } from "@/components/sections/Programs";
 import { SignalBand } from "@/components/sections/SignalBand";
 import { Testimonials } from "@/components/sections/Testimonials";
@@ -18,7 +17,7 @@ import { CINE_BOOT_SCRIPT } from "@/lib/motion/cineBoot";
 
 /**
  * Landing page. Scene order must match SCENE_INDEX in components/webgl/cineEngine.ts:
- * [hero+signal] [programs] [manifesto] [portal] [method] [outcomes] [employers] [stories] [faq] [cta+footer]
+ * [hero+signal] [programs] [manifesto] [method] [outcomes] [employers] [stories] [faq] [cta+footer]
  */
 export default function HomePage() {
   return (
@@ -37,9 +36,6 @@ export default function HomePage() {
         </CineScene>
         <CineScene>
           <Manifesto />
-        </CineScene>
-        <CineScene>
-          <PortalScroll />
         </CineScene>
         <CineScene>
           <Method />
@@ -62,7 +58,6 @@ export default function HomePage() {
         </CineScene>
       </main>
       <div className="cine-spacer" aria-hidden="true" />
-      <CineFocusPill />
       <JsonLd />
     </>
   );

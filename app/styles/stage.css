@@ -34,6 +34,11 @@
 .particle-stage.is-ready .neural-fallback {
   opacity: 0;
   animation: none;
+  /* once faded out, take the full-screen filtered picture out of the page altogether */
+  visibility: hidden;
+  transition:
+    opacity 1.4s,
+    visibility 0s 1.4s;
 }
 
 .particle-canvas {
@@ -53,7 +58,10 @@
 
 .particle-grain {
   opacity: 0.055;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.68'/%3E%3C/svg%3E");
+  /* a small pre-made noise tile: the old inline SVG turbulence filter made the browser redo an expensive
+     full-screen effect and was the biggest cause of scroll stutter */
+  background-image: url("/images/grain.png");
+  background-size: 128px 128px;
 }
 
 @keyframes image-breathe {
@@ -67,119 +75,74 @@
   }
 }
 
+/* custom cursor effect removed: the normal system cursor is used */
 .cursor-aura {
-  z-index: 4;
+  display: none;
+}
+
+:root {
+  --cursor-pointer: pointer;
+}
+
+/* dot + trailing ring cursor (CursorFollower.tsx); only enabled on mouse devices */
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
+}
+
+html.has-cursor :is(input, textarea, select, [contenteditable]) {
+  cursor: text !important;
+}
+
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483000;
   pointer-events: none;
+  border-radius: 50%;
   opacity: 0;
-  filter: drop-shadow(0 0 8px #e2a02c1a);
-  mix-blend-mode: screen;
   will-change: transform;
-  background: radial-gradient(circle, #ffda8024 0%, #e0a0340e 22%, #0000 68%);
-  border-radius: 50%;
-  width: 90px;
-  height: 90px;
-  transition: opacity 0.28s;
-  position: fixed;
-  top: -45px;
-  left: -45px;
 }
 
-.cursor-aura.is-active {
+.cursor-dot {
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  background: #ffe2a0;
+  box-shadow: 0 0 0 1px #00000080;
+}
+
+.cursor-ring {
+  width: 38px;
+  height: 38px;
+  margin: -19px 0 0 -19px;
+  border: 1.5px solid #f2c25bb3;
+  box-shadow: 0 0 0 1px #00000040;
+  transition:
+    width 0.25s,
+    height 0.25s,
+    margin 0.25s,
+    background-color 0.25s,
+    border-color 0.25s;
+}
+
+.cursor-ring.is-link {
+  width: 62px;
+  height: 62px;
+  margin: -31px 0 0 -31px;
+  background: #f2c25b26;
+  border-color: #ffd777;
+}
+
+.cursor-ring.is-down {
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+}
+
+.cursor-dot.is-on,
+.cursor-ring.is-on {
   opacity: 1;
-}
-
-.cursor-aura:before,
-.cursor-aura:after {
-  content: "";
-  border-radius: 50%;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-}
-
-.cursor-aura:before {
-  border: 1px solid #ecb44b42;
-  width: 22px;
-  height: 22px;
-  animation: 2.4s ease-in-out infinite cursor-field-pulse;
-  box-shadow:
-    0 0 9px #e19d2a17,
-    inset 0 0 7px #e19d2a0f;
-}
-
-.cursor-aura:after {
-  background: #ffdf97db;
-  width: 4px;
-  height: 4px;
-  box-shadow:
-    0 0 8px #ffd579e6,
-    0 0 26px #df9d2ab8;
-}
-
-@keyframes cursor-field-pulse {
-  0%,
-  to {
-    opacity: 0.42;
-    transform: translate(-50%, -50%) scale(0.9);
-  }
-
-  50% {
-    opacity: 0.78;
-    transform: translate(-50%, -50%) scale(1.05);
-  }
-}
-
-.scroll-progress {
-  z-index: 100;
-  background: linear-gradient(90deg, #ad7319, var(--gold-bright));
-  height: 2px;
-  position: fixed;
-  top: 0;
-  left: 0;
-  box-shadow: 0 0 14px #ffc55cb8;
-}
-
-.viewport-fade-top {
-  z-index: 40;
-  pointer-events: none;
-  background: linear-gradient(180deg, #030303 0%, rgba(3, 3, 3, 0.8) 50%, rgba(3, 3, 3, 0) 100%);
-  height: 100px;
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-}
-
-.viewport-fade-bottom {
-  z-index: 40;
-  pointer-events: none;
-  background: linear-gradient(0deg, #030303 0%, rgba(3, 3, 3, 0.85) 50%, rgba(3, 3, 3, 0) 100%);
-  height: 110px;
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-}
-
-.viewport-fade-left {
-  z-index: 40;
-  pointer-events: none;
-  background: linear-gradient(90deg, #030303 0%, rgba(3, 3, 3, 0.7) 45%, rgba(3, 3, 3, 0) 100%);
-  width: 60px;
-  position: fixed;
-  top: 0;
-  bottom: 0;
-  left: 0;
-}
-
-.viewport-fade-right {
-  z-index: 40;
-  pointer-events: none;
-  background: linear-gradient(270deg, #030303 0%, rgba(3, 3, 3, 0.7) 45%, rgba(3, 3, 3, 0) 100%);
-  width: 60px;
-  position: fixed;
-  top: 0;
-  bottom: 0;
-  right: 0;
 }

@@ -53,7 +53,7 @@
   border: 1px solid rgba(225, 166, 60, 0.4);
   color: #fff;
   font-size: 24px;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -145,7 +145,7 @@
     opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
     filter 0.75s cubic-bezier(0.16, 1, 0.3, 1);
   transform-style: preserve-3d;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   overflow: hidden;
   padding: 32px;
 }
@@ -259,7 +259,7 @@
   color: #000;
   font-weight: 650;
   font-size: 12px;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   transition: all 0.3s ease;
 }
 
@@ -284,7 +284,7 @@
   border: 1px solid rgba(225, 166, 60, 0.4);
   color: var(--gold);
   font-size: 18px;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -308,7 +308,7 @@
   height: 10px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.2);
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   transition: all 0.3s ease;
 }
 

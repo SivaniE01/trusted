@@ -40,7 +40,7 @@
 .footer-links a,
 .footer-links button {
   color: #8d887f;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   background: 0 0;
   border: 0;
   padding: 0;

@@ -1,5 +1,11 @@
 /** Single source of truth for the selectable tracks (Apply form + assessment results). */
-export const TRACKS = ["AI Practitioner", "Certified AI Engineer", "AI Leadership", "Team training"] as const;
+export const TRACKS = [
+  "Python for AI",
+  "AI Practitioner",
+  "Certified AI Engineer",
+  "AI Leadership",
+  "Team training",
+] as const;
 export type Track = (typeof TRACKS)[number];
 export const DEFAULT_TRACK: Track = "Certified AI Engineer";
 

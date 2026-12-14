@@ -11,7 +11,7 @@ export function Programs() {
           <h2>
             One academy.
             <br />
-            <span>Three career moves.</span>
+            <span>Four career moves.</span>
           </h2>
         </div>
         <p>Start where you are. Finish with evidence of what you can do next.</p>

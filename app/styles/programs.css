@@ -19,7 +19,7 @@
 }
 
 .program-grid {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 14px;
   margin-top: 76px;
   display: grid;
@@ -29,7 +29,7 @@
   border: 1px solid var(--line);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
-  background: linear-gradient(145deg, #121210e0, #070706e0);
+  background: linear-gradient(145deg, #121210, #070706); /* solid: the planet behind must not show through */
   border-radius: 3px;
   flex-direction: column;
   min-height: 540px;
@@ -41,7 +41,7 @@
   display: flex;
   position: relative;
   overflow: hidden;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 
 .program-card:after {
@@ -62,7 +62,6 @@
 .program-card:active,
 .program-card:has(.program-apply:focus-visible) {
   border-color: var(--gold-bright);
-  transform: translateY(-8px);
   box-shadow:
     0 0 0 1px #ffd77766,
     0 0 34px #e0a94080,
@@ -90,7 +89,7 @@
 }
 
 .program-card.featured {
-  background: linear-gradient(145deg, #261d0ee6, #080705eb), var(--ink);
+  background: linear-gradient(145deg, #261d0e, #080705);
   border-color: #e1a63c8c;
 }
 

@@ -108,6 +108,10 @@
     grid-column: 1/-1;
   }
 
+  .program-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
   .program-card {
     padding: 27px;
   }

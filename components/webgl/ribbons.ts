@@ -28,8 +28,7 @@ export function startRibbons(layer: HTMLElement): (() => void) | null {
   const cv = document.createElement("canvas");
   cv.className = "ribbon-canvas";
   cv.setAttribute("aria-hidden", "true");
-  cv.style.cssText =
-    "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;mix-blend-mode:screen";
+  cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0";
   layer.append(cv);
   const ctx = cv.getContext("2d");
   if (!ctx) {

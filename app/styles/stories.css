@@ -48,7 +48,7 @@
   flex-direction: column;
   justify-content: space-between;
   min-height: 380px;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 
 .spatial-card.card-left {

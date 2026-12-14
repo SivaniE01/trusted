@@ -6,9 +6,53 @@ import { prefersReducedMotion } from "@/lib/motion/env";
 
 /**
  * The lower half of the hero, ported from the POC "Orchestrated Hero Sequence":
- * letter-by-letter copy → reveal actions → count 0→7 then 0K→12K+.
+ * letter-by-letter copy → reveal actions → odometer-roll 0→7 and 0K→12K+ together.
  * Text is written through refs (no React state), so typing never re-renders the tree.
  */
+/**
+ * Odometer-style number: every digit sits on a vertical reel that slides continuously, so the count rolls
+ * smoothly instead of ticking through whole numbers. `set(v)` accepts fractional values.
+ */
+function makeRoller(el: HTMLElement, digits: number, suffix: string, final: string) {
+  el.textContent = "";
+  el.setAttribute("aria-label", final);
+  const cols: HTMLElement[] = [];
+  const wraps: HTMLElement[] = [];
+  for (let i = 0; i < digits; i++) {
+    const wrap = document.createElement("i");
+    wrap.className = "dg";
+    wrap.setAttribute("aria-hidden", "true");
+    const col = document.createElement("i");
+    col.className = "dg-col";
+    col.innerHTML = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((d) => `<i>${d}</i>`).join("");
+    wrap.appendChild(col);
+    el.appendChild(wrap);
+    wraps.push(wrap);
+    cols.push(col);
+  }
+  if (suffix) {
+    const suf = document.createElement("i");
+    suf.className = "dg-suffix";
+    suf.setAttribute("aria-hidden", "true");
+    suf.textContent = suffix;
+    el.appendChild(suf);
+  }
+  const set = (v: number) => {
+    const ones = v % 10;
+    cols[digits - 1].style.transform = `translate3d(0,${-ones}em,0)`;
+    if (digits === 2) {
+      const tens = Math.floor(v / 10) + Math.max(0, ones - 9);
+      cols[0].style.transform = `translate3d(0,${-tens}em,0)`;
+      /* the leading digit only appears once the count reaches two figures */
+      const grow = Math.min(1, Math.max(0, v - 9));
+      wraps[0].style.width = `${grow * 0.6}em`;
+      wraps[0].style.opacity = String(grow);
+    }
+  };
+  set(0);
+  return { set };
+}
+
 export function HeroSequence({ copy }: { copy: string }) {
   const { openApply, openAssessment } = useModals();
   const typedRef = useRef<HTMLSpanElement>(null);
@@ -26,6 +70,8 @@ export function HeroSequence({ copy }: { copy: string }) {
     const heroSec = typed?.closest<HTMLElement>("#top");
     if (!typed || !actions || !proof || !stat7 || !stat12k || !heroSec) return;
 
+    const roll7 = makeRoller(stat7, 1, "", "7");
+    const roll12k = makeRoller(stat12k, 2, "K+", "12K+");
     const reduced = prefersReducedMotion();
     let typingTimeout = 0;
     let stepTimeouts: number[] = [];
@@ -39,21 +85,20 @@ export function HeroSequence({ copy }: { copy: string }) {
       typed.textContent = "";
       actions.classList.remove("is-revealed");
       proof.classList.remove("is-revealed");
-      stat7.textContent = "0";
-      stat12k.textContent = "0K+";
+      roll7.set(0);
+      roll12k.set(0);
     };
 
-    const countUp = (el: HTMLElement, to: number, suffix: string, duration: number, done?: () => void) => {
+    /* both counters roll together on a long ease-out so they glide to a stop */
+    const countUp = () => {
       const start = performance.now();
       const animate = (now: number) => {
-        const progress = Math.min((now - start) / duration, 1);
-        const eased = 1 - Math.pow(1 - progress, 3);
-        el.textContent = Math.floor(to * eased) + suffix;
-        if (progress < 1) animFrameId = requestAnimationFrame(animate);
-        else {
-          el.textContent = to + suffix;
-          done?.();
-        }
+        const t = now - start;
+        const p7 = Math.min(t / 2000, 1);
+        const p12 = Math.min(t / 2600, 1);
+        roll7.set(7 * (1 - Math.pow(1 - p7, 4)));
+        roll12k.set(12 * (1 - Math.pow(1 - p12, 4)));
+        if (p12 < 1) animFrameId = requestAnimationFrame(animate);
       };
       animFrameId = requestAnimationFrame(animate);
     };
@@ -70,7 +115,7 @@ export function HeroSequence({ copy }: { copy: string }) {
           stepTimeouts.push(
             window.setTimeout(() => {
               proof.classList.add("is-revealed");
-              countUp(stat7, 7, "", 900, () => countUp(stat12k, 12, "K+", 1100));
+              countUp();
             }, 350),
           );
         }
@@ -84,8 +129,8 @@ export function HeroSequence({ copy }: { copy: string }) {
         typed.textContent = copy;
         actions.classList.add("is-revealed");
         proof.classList.add("is-revealed");
-        stat7.textContent = "7";
-        stat12k.textContent = "12K+";
+        roll7.set(7);
+        roll12k.set(12);
         return;
       }
       /* typing starts right after the heading finishes (t = 1250ms) */

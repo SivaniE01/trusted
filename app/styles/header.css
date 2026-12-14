@@ -41,7 +41,7 @@
 .desktop-nav a,
 .nav-link-button {
   color: #aaa69e;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   background: 0 0;
   border: 0;
   padding: 9px 0;

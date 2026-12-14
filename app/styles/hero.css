@@ -246,3 +246,40 @@
     top: 130%;
   }
 }
+
+/* odometer digits for the hero stats */
+.hero-proof .stat-count {
+  display: inline-flex;
+  align-items: baseline;
+  line-height: 1;
+}
+
+.hero-proof .stat-count i {
+  font-style: normal;
+  color: inherit;
+  font-size: inherit;
+  letter-spacing: inherit;
+  text-transform: none;
+}
+
+.hero-proof .dg {
+  display: inline-block;
+  overflow: hidden;
+  width: 0.6em;
+  height: 1em;
+  line-height: 1;
+  vertical-align: bottom;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-proof .dg-col {
+  display: block;
+  will-change: transform;
+}
+
+.hero-proof .dg-col i {
+  display: block;
+  height: 1em;
+  line-height: 1;
+  text-align: center;
+}

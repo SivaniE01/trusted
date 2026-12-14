@@ -15,8 +15,19 @@ export type Program = {
 
 export const programs: Program[] = [
   {
+    slug: "python-for-ai",
+    level: "01 / Beginner",
+    name: "Python for AI",
+    track: "Python for AI",
+    summary:
+      "Start from zero. Learn Python the practical way, from first script to working automations and the data skills every AI career builds on.",
+    meta: ["5 weeks · Flexible", "Python Certificate"],
+    priceGbp: 249,
+    featured: false,
+  },
+  {
     slug: "ai-practitioner",
-    level: "01 / Foundation",
+    level: "02 / Foundation",
     name: "AI Practitioner",
     track: "AI Practitioner",
     summary:
@@ -27,7 +38,7 @@ export const programs: Program[] = [
   },
   {
     slug: "certified-ai-engineer",
-    level: "02 / Flagship",
+    level: "03 / Flagship",
     name: "Certified AI Engineer",
     track: "Certified AI Engineer",
     summary:
@@ -39,7 +50,7 @@ export const programs: Program[] = [
   },
   {
     slug: "ai-leadership",
-    level: "03 / Leadership",
+    level: "04 / Leadership",
     name: "AI Leadership",
     track: "AI Leadership",
     summary:

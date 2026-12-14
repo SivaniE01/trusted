@@ -75,6 +75,7 @@ void main(){
   float r2 = hash(seed + 1.7);
   float r3 = hash(seed + 3.3);
   float r4 = hash(seed + 5.9);
+  float r5 = hash(seed + 8.3);
   float microMotion = 0.00065 + energy * 0.00105;
   clip += vec2(sin(uTime * speed + phase), cos(uTime * speed * 0.83 + phase * 1.37)) * microMotion;
   /* ---- planet journey: orbit right -> left, then a real 3D burst into a star tunnel the camera flies through ---- */
@@ -89,6 +90,8 @@ void main(){
   vec3 planetW = vec3(clip.x * viewportAspect * W, clip.y * W, localZ * 2.0 * coverScale.y * W * orbitScale * depthOn);
   vec3 centerW = vec3(pc.x * viewportAspect * W, pc.y * W, 0.0);
   float leave = smoothstep(r1 * 0.55, r1 * 0.55 + 0.45, uExplode);
+  /* once a point becomes a star only about 20% of them stay; the rest fade out, so the star field is sparser */
+  float keep = 1.0 - smoothstep(0.0, 0.5, leave) * step(0.2, r5);
   float ang = r2 * 6.2831853;
   float rad = 0.6 + pow(r3, 0.7) * 17.0;
   vec3 starW = vec3(cos(ang) * rad, sin(ang) * rad * 0.75, -100.0 + r4 * 106.0);
@@ -127,10 +130,10 @@ void main(){
   float planetSize = min(14.5, (0.68 + aMeta.y * 2.15) * pulse * depthScale * (1.0 + field * 0.82) * uPixelRatio * 1.07);
   float twinkle = 0.45 + 0.55 * sin(uTime * (0.9 + r2 * 2.6) + r4 * 40.0);
   float starSize = min(26.0 * uPixelRatio, (1.2 + r3 * 2.6) * 20.0 * (1.0 + 0.7 * leave) / max(zRel, 0.05) * (1.0 + field * 0.82) * uPixelRatio);
-  gl_PointSize = visible * mix(min(24.0 * uPixelRatio, planetSize * persp), starSize, leave);
+  gl_PointSize = visible * step(0.01, keep) * mix(min(24.0 * uPixelRatio, planetSize * persp), starSize, leave);
   float planetAlpha = min(1.6, (0.42 + energy * 0.98) * pulse * (1.0 + field * 0.72) * 1.25) * depthCue * uBright;
   float starAlpha = (r1 > 0.5 ? 1.45 : 0.75) * (0.3 + 0.9 * twinkle) * (1.0 + field * 0.72);
-  vAlpha = mix(planetAlpha, starAlpha, leave) * nearFade;
+  vAlpha = mix(planetAlpha, starAlpha, leave) * nearFade * keep;
   vHeat = mix(energy, 0.7 + r3 * 0.3, leave);
   vField = field;
   vColor = mix(aColor, mix(vec3(0.95, 0.72, 0.32), vec3(1.0, 0.92, 0.72), r2), leave);
