@@ -3,9 +3,8 @@ export type PortalPillar = {
   title: string;
   body: string;
   features: [string, string, string];
-  cta: string;
-  /** Where the card button goes: a landing-page section or a course page. */
-  href: string;
+  /** One proof point shown in the card footer. */
+  highlight: string;
 };
 
 export const portalPillars: PortalPillar[] = [
@@ -18,8 +17,7 @@ export const portalPillars: PortalPillar[] = [
       "Expert feedback on everything you submit",
       "Only the concepts you'll use on the job",
     ],
-    cta: "Explore the programmes",
-    href: "/#programs",
+    highlight: "7-week flagship cohort",
   },
   {
     tag: "PILLAR 02",
@@ -30,8 +28,7 @@ export const portalPillars: PortalPillar[] = [
       "Cost, latency and reliability targets to hit",
       "Human judgement designed into every system",
     ],
-    cta: "See what you'll build",
-    href: "/#outcomes",
+    highlight: "12K+ reviewed AI builds",
   },
   {
     tag: "PILLAR 03",
@@ -42,16 +39,14 @@ export const portalPillars: PortalPillar[] = [
       "A verified credential that travels with you",
       "Reviewed against real employer standards",
     ],
-    cta: "See how we assess",
-    href: "/#method",
+    highlight: "Verified credential",
   },
   {
     tag: "PILLAR 04",
     title: "GET HIRED ON EVIDENCE",
     body: "Certification is the start. Your portfolio opens doors across our employer network.",
     features: ["Introductions to relevant roles", "1:1 career matching", "Interview preparation on your own work"],
-    cta: "Join the talent network",
-    href: "/courses/certified-ai-engineer",
+    highlight: "40+ employers in the network",
   },
 ];
 

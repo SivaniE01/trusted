@@ -97,8 +97,20 @@ html.cine .employer-section {
 
 html.cine .final-cta {
   min-height: 0;
-  padding-top: 50px;
-  padding-bottom: 50px;
+  padding-top: 40px;
+  padding-bottom: 40px;
+}
+
+html.cine .final-cta h2 {
+  font-size: clamp(46px, 5.4vw, 78px);
+}
+
+html.cine .final-cta > ol.cta-steps {
+  margin-top: 26px;
+}
+
+html.cine .final-cta > div.cta-action {
+  margin-top: 26px;
 }
 
 html.cine .site-footer {

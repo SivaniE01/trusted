@@ -26,6 +26,8 @@ model Lead {
   track       String
   status      LeadStatus           @default(NEW)
   notes       String?
+  /** What the visitor wrote on the contact form (null for leads that came from elsewhere). */
+  message     String?
   source      String? // utm / referrer
   createdAt   DateTime             @default(now())
   updatedAt   DateTime             @updatedAt

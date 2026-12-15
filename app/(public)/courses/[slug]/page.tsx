@@ -6,7 +6,7 @@ import { Footer } from "@/components/layout/Footer";
 import { AddToCart } from "@/components/shop/AddToCart";
 import { ParticleStage } from "@/components/webgl/ParticleStage";
 import { formatPrice, programs } from "@/lib/content/programs";
-import { contactHref } from "@/lib/content/site";
+import { contactFormHref } from "@/lib/content/site";
 import { publicCourses } from "@/lib/server/courses";
 
 /* The course is looked up before anything is sent, so a wrong address still gets a real 404. */
@@ -73,7 +73,7 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
               />
               <p className="mb-5 text-3xl font-[520] tracking-[-0.04em] text-cream">{formatPrice(course.priceGbp)}</p>
               {course.priceGbp === null ? (
-                <a className="button button-gold w-full" href={contactHref(`${course.name} enquiry`)}>
+                <a className="button button-gold w-full" href={contactFormHref(course.track)}>
                   Contact us
                 </a>
               ) : (

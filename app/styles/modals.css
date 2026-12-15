@@ -200,7 +200,8 @@
 }
 
 .apply-form input,
-.apply-form select {
+.apply-form select,
+.apply-form textarea {
   border: 1px solid var(--line);
   width: 100%;
   height: 54px;
@@ -216,14 +217,33 @@
     box-shadow 0.2s;
 }
 
+.apply-form textarea {
+  height: auto;
+  min-height: 130px;
+  padding: 14px 16px;
+  font-family: inherit;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.apply-form textarea::placeholder {
+  color: #625e57;
+}
+
 .apply-form select {
   color-scheme: dark;
 }
 
 .apply-form input:focus,
-.apply-form select:focus {
+.apply-form select:focus,
+.apply-form textarea:focus {
   border-color: var(--gold);
   box-shadow: 0 0 0 3px #e0a94014;
+}
+
+.apply-form small a {
+  color: var(--gold-bright, var(--gold));
+  text-decoration: underline;
 }
 
 .apply-form small {

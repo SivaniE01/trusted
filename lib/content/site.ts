@@ -25,5 +25,9 @@ export const site = {
   ],
 } as const;
 
-/** Courses without a price, and team training, are arranged by email. */
+/** Opens an email draft to the team (used where the visitor is already signed in or mid-purchase). */
 export const contactHref = (subject: string) => `mailto:${site.contactEmail}?subject=${encodeURIComponent(subject)}`;
+
+/** The contact form, with the topic pre-selected. Courses without a price and team training are arranged here. */
+export const contactFormHref = (interest?: string) =>
+  interest ? `/contact?interest=${encodeURIComponent(interest)}` : "/contact";

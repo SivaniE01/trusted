@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { STAFF } from "@/lib/admin/access";
 import { formatDate, titleCase } from "@/lib/admin/format";
-import { LEAD_STATUSES, leadFilters, leadQuery, TRACKS } from "@/lib/admin/leads";
+import { LEAD_STATUSES, leadFilters, leadQuery, LEAD_TRACKS } from "@/lib/admin/leads";
 import { getDb } from "@/lib/server/db";
 import { requireRole } from "@/lib/server/session";
 
@@ -44,9 +44,9 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
             </option>
           ))}
         </select>
-        <select name="track" defaultValue={filters.track ?? ""} aria-label="Track">
-          <option value="">Any track</option>
-          {TRACKS.map((track) => (
+        <select name="track" defaultValue={filters.track ?? ""} aria-label="Topic">
+          <option value="">Any topic</option>
+          {LEAD_TRACKS.map((track) => (
             <option key={track}>{track}</option>
           ))}
         </select>
@@ -69,7 +69,8 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
             <tr>
               <th>Name</th>
               <th>Email</th>
-              <th>Track</th>
+              <th>Topic</th>
+              <th>Source</th>
               <th>Status</th>
               <th>Received</th>
             </tr>
@@ -84,13 +85,14 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
                 </td>
                 <td>{lead.email}</td>
                 <td>{lead.track}</td>
+                <td>{lead.source ?? "—"}</td>
                 <td>{titleCase(lead.status)}</td>
                 <td>{formatDate(lead.createdAt)}</td>
               </tr>
             ))}
             {leads.length === 0 && (
               <tr>
-                <td colSpan={5}>No leads match.</td>
+                <td colSpan={6}>No leads match.</td>
               </tr>
             )}
           </tbody>

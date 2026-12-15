@@ -55,18 +55,15 @@ export function Header() {
           ))}
         </nav>
         <div className="nav-actions">
-          <button type="button" className="nav-link-button" onClick={openAssessment}>
-            Free assessment
-          </button>
           <a href="/cart" className="nav-link-button">
             Cart{account.cartCount > 0 && ` (${account.cartCount})`}
           </a>
           <a href={account.signedIn ? "/account" : "/sign-in"} className="nav-link-button">
             {account.signedIn ? "My account" : "Sign in"}
           </a>
-          <AnchorLink href="/#programs" className="button button-small button-gold">
-            Browse courses
-          </AnchorLink>
+          <button type="button" className="button button-small button-gold" onClick={openAssessment}>
+            Free assessment
+          </button>
         </div>
         <button
           type="button"
@@ -80,7 +77,14 @@ export function Header() {
           <i />
         </button>
       </header>
-      <MobileMenu open={menuOpen} onNavigate={() => setMenuOpen(false)} />
+      <MobileMenu
+        open={menuOpen}
+        onNavigate={() => setMenuOpen(false)}
+        onAssessment={() => {
+          setMenuOpen(false);
+          openAssessment();
+        }}
+      />
     </>
   );
 }

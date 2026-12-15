@@ -2,7 +2,6 @@ import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { AnchorLink } from "@/components/layout/AnchorLink";
 import { Brand } from "@/components/layout/Brand";
-import { site } from "@/lib/content/site";
 
 /** Current year, cached (Cache Components requires timestamps to be cached or request-time). */
 async function CopyrightYear() {
@@ -30,7 +29,7 @@ export function Footer() {
           <strong>Connect</strong>
           <AnchorLink href="/#employers">Hire talent</AnchorLink>
           <Link href="/account">My account</Link>
-          <a href={`mailto:${site.contactEmail}`}>Contact</a>
+          <Link href="/contact">Contact</Link>
         </div>
       </div>
       <div className="footer-bottom">

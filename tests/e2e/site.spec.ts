@@ -94,10 +94,7 @@ test.describe("buying (needs the database)", () => {
     test.skip(!(await databaseUp(page)), "database not configured");
     await page.emulateMedia({ reducedMotion: "reduce" });
     await open(page);
-    await page
-      .locator("#faq")
-      .getByRole("button", { name: /take the assessment/i })
-      .click();
+    await page.getByRole("button", { name: /take the 2-minute assessment/i }).click();
     const dialog = page.getByRole("dialog");
     // two "lead" votes (next-year, accountable-for) → AI Leadership
     for (const answer of [

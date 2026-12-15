@@ -10,8 +10,8 @@ export async function GET(request: NextRequest) {
   const filters = leadFilters(Object.fromEntries(request.nextUrl.searchParams));
   const leads = await getDb().lead.findMany(leadQuery(filters));
   const csv = toCsv(
-    ["Name", "Email", "Track", "Status", "Source", "Notes", "Received"],
-    leads.map((l) => [l.name, l.email, l.track, l.status, l.source, l.notes, l.createdAt.toISOString()]),
+    ["Name", "Email", "Topic", "Status", "Source", "Message", "Notes", "Received"],
+    leads.map((l) => [l.name, l.email, l.track, l.status, l.source, l.message, l.notes, l.createdAt.toISOString()]),
   );
   return new Response(csv, {
     headers: {

@@ -28,6 +28,10 @@ export default function PrivacyPage() {
           Stripe’s page and never reach us.
         </li>
         <li>
+          <strong>Contact form:</strong> the name, email address, topic and message you send us through the contact
+          form, so we can reply to you.
+        </li>
+        <li>
           <strong>Earlier enquiries:</strong> the name, email address and programme from enquiry forms sent before we
           offered online enrolment.
         </li>
@@ -36,9 +40,9 @@ export default function PrivacyPage() {
           recommended.
         </li>
         <li>
-          <strong>Security checks:</strong> our sign-up, password and assessment forms use Cloudflare Turnstile to block
-          spam and abuse. Cloudflare processes technical signals such as your IP address and browser characteristics for
-          this purpose.
+          <strong>Security checks:</strong> our sign-up, password, contact and assessment forms use Cloudflare Turnstile
+          to block spam and abuse. Cloudflare processes technical signals such as your IP address and browser
+          characteristics for this purpose.
         </li>
         <li>
           <strong>Sign-in cookie:</strong> keeps you signed in. It is essential and set only when you sign in.

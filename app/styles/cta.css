@@ -41,6 +41,7 @@
 .cta-orbit {
   border: 1px solid #e0a94029;
   border-radius: 50%;
+  pointer-events: none;
   animation: 25s linear infinite orbit-spin;
   position: absolute;
 }
@@ -67,4 +68,78 @@
   height: 860px;
   animation-duration: 38s;
   animation-direction: reverse;
+}
+
+/* What happens next: three numbered steps and a single button.
+   (Information rather than more links; the cinematic scroll writes an inline transform on the steps.) */
+.final-cta > ol.cta-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  width: min(100%, 1020px);
+  margin: 44px 0 0;
+  padding: 0;
+  list-style: none;
+  position: relative;
+  z-index: 1;
+  text-align: left;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.cta-step {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 26px 28px 26px;
+  border-right: 1px solid var(--line);
+}
+
+.cta-step:last-child {
+  border-right: 0;
+}
+
+.cta-step-num {
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.cta-step strong {
+  font-size: 21px;
+  font-weight: 540;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.cta-step-body {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.final-cta > div.cta-action {
+  display: flex;
+  justify-content: center;
+  margin-top: 34px;
+  position: relative;
+  z-index: 1;
+}
+
+@media (width<=900px) {
+  .final-cta > ol.cta-steps {
+    grid-template-columns: 1fr;
+    margin-top: 34px;
+  }
+
+  .cta-step {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 20px 4px;
+  }
+
+  .cta-step:last-child {
+    border-bottom: 0;
+  }
 }

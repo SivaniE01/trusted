@@ -1,4 +1,4 @@
-import { contactHref } from "@/lib/content/site";
+import { contactFormHref } from "@/lib/content/site";
 
 const skills = [
   { label: "Applied AI", value: 96 },
@@ -22,7 +22,7 @@ export function Employers() {
             Skip the claims and inspect the evidence. Every candidate in our network is certified, portfolio-vetted and
             matched to your use case.
           </p>
-          <a href={contactHref("Team training enquiry")} className="button button-light button-large">
+          <a href={contactFormHref("Team training")} className="button button-light button-large">
             Contact us
           </a>
         </div>

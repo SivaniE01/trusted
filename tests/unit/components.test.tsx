@@ -64,7 +64,7 @@ describe("MobileMenu", () => {
     render(<MobileMenu open onNavigate={onNavigate} />);
     await user.click(screen.getByRole("link", { name: /programs/i }));
     expect(onNavigate).toHaveBeenCalled();
-    expect(screen.getByRole("link", { name: /browse courses/i })).toHaveAttribute("href", "/#programs");
+    expect(screen.getByRole("link", { name: /programs/i })).toHaveAttribute("href", "/#programs");
     expect(screen.getByRole("link", { name: /cart/i })).toHaveAttribute("href", "/cart");
     expect(screen.getByRole("link", { name: /my account/i })).toHaveAttribute("href", "/account");
   });

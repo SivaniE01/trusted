@@ -251,23 +251,16 @@
   letter-spacing: 0.08em;
 }
 
-.portal-card-btn {
-  padding: 8px 18px;
+.portal-card-stat {
+  padding: 7px 14px;
+  border: 1px solid var(--line-gold);
   border-radius: 999px;
-  background: linear-gradient(110deg, #fff5d4, #e1a83e 45%, #8a5b18 93%);
-  border: none;
-  color: #000;
-  font-weight: 650;
+  background: #e0a94012;
+  color: var(--gold-bright);
   font-size: 12px;
-  cursor: var(--cursor-pointer);
-  transition: all 0.3s ease;
-  display: inline-block;
-  text-decoration: none;
-}
-
-.portal-card-btn:hover {
-  box-shadow: 0 0 20px rgba(225, 166, 60, 0.6);
-  transform: scale(1.05);
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
 .portal-controls {

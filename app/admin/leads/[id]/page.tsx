@@ -37,6 +37,13 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/adm
         {lead.source && ` · from ${lead.source}`}
       </p>
 
+      {lead.message && (
+        <section className="admin-panel max-w-[560px]">
+          <p className="admin-lead">Their message</p>
+          <p className="m-0 text-[15px] leading-[1.7] whitespace-pre-wrap">{lead.message}</p>
+        </section>
+      )}
+
       <form key={lead.updatedAt.getTime()} action={updateLead} className="admin-panel grid max-w-[560px] gap-4">
         <input type="hidden" name="id" value={lead.id} />
         <label>

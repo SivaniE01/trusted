@@ -2,10 +2,10 @@ import { clsx } from "clsx";
 import { AnchorLink } from "@/components/layout/AnchorLink";
 import { site } from "@/lib/content/site";
 
-type Props = { open: boolean; onNavigate: () => void };
+type Props = { open: boolean; onNavigate: () => void; onAssessment?: () => void };
 
 /** Full-screen mobile navigation (POC #mobile-menu). State lives in Header. */
-export function MobileMenu({ open, onNavigate }: Props) {
+export function MobileMenu({ open, onNavigate, onAssessment }: Props) {
   return (
     <div className={clsx("mobile-menu", open && "open")} id="mobile-menu" aria-hidden={!open} inert={!open}>
       <nav aria-label="Mobile navigation">
@@ -25,9 +25,11 @@ export function MobileMenu({ open, onNavigate }: Props) {
           My account
         </a>
       </nav>
-      <AnchorLink href="/#programs" className="button button-gold" onClick={onNavigate}>
-        Browse courses
-      </AnchorLink>
+      {onAssessment && (
+        <button type="button" className="button button-gold" onClick={onAssessment}>
+          Free assessment
+        </button>
+      )}
     </div>
   );
 }

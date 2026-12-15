@@ -70,6 +70,7 @@ const KID_SPECS: Record<number, KidSpec> = {
   5: { sel: ".talent-card", dx: [160], dy: [0], op: true, sc: 0.06 },
   6: { sel: ".spatial-card", dx: [-170, 0, 170], dy: [50, 120, 50], op: false, sc: 0.1 },
   7: { sel: ".faq-list article", dx: [70, 70, 70, 70], dy: [0, 0, 0, 0], op: true, sc: 0 },
+  8: { sel: ".cta-step", dx: [-70, 0, 70], dy: [60, 60, 60], op: true, sc: 0.05 },
 };
 
 type Pose = { x?: number; y?: number; z?: number; rx?: number; ry?: number; s?: number; b?: number; clip?: string };
