@@ -4,52 +4,54 @@ export type PortalPillar = {
   body: string;
   features: [string, string, string];
   cta: string;
+  /** Where the card button goes: a landing-page section or a course page. */
+  href: string;
 };
 
 export const portalPillars: PortalPillar[] = [
   {
     tag: "PILLAR 01",
     title: "LEARN WITH SIGNAL",
-    body: "Live labs, expert feedback and only the concepts that survive contact with work.",
+    body: "No filler. Every session is hands-on, taught by practitioners and cut to what survives contact with work.",
     features: [
-      "Real-world case study challenges",
-      "Direct mentorship from senior AI leads",
-      "Zero fluff curriculum built for impact",
+      "Live labs led by working practitioners",
+      "Expert feedback on everything you submit",
+      "Only the concepts you'll use on the job",
     ],
-    cta: "Explore Live Labs",
+    cta: "Explore the programmes",
+    href: "/#programs",
   },
   {
     tag: "PILLAR 02",
     title: "BUILD UNDER PRESSURE",
-    body: "Real briefs, production constraints and human judgement woven into every system.",
+    body: "Real briefs. Production constraints. Every module ends in something built, tested or shipped.",
     features: [
-      "Multi-agent framework architectures",
-      "Enterprise latency & cost benchmarks",
-      "Production fallback & guardrail specs",
+      "Real-world briefs, not toy examples",
+      "Cost, latency and reliability targets to hit",
+      "Human judgement designed into every system",
     ],
-    cta: "View Architecture Briefs",
+    cta: "See what you'll build",
+    href: "/#outcomes",
   },
   {
     tag: "PILLAR 03",
     title: "PROVE YOUR CAPABILITY",
-    body: "Independent assessment, a verified portfolio and a credential that travels with you.",
+    body: "Proof beats prompts. Your work is assessed to the standard employers use, then verified.",
     features: [
-      "Verified cryptographic proof badge",
-      "Code repository code audit checks",
-      "Employer talent network spotlight",
+      "Independent assessment of your portfolio",
+      "A verified credential that travels with you",
+      "Reviewed against real employer standards",
     ],
-    cta: "Inspect Credentials",
+    cta: "See how we assess",
+    href: "/#method",
   },
   {
     tag: "PILLAR 04",
-    title: "MASTER PRODUCTION SYSTEMS",
-    body: "Architect resilient AI workflows and join top tier engineering teams worldwide.",
-    features: [
-      "LLM fine-tuning & RAG optimization",
-      "Continuous evaluation pipelines",
-      "Executive leadership alignment",
-    ],
-    cta: "Join Talent Network",
+    title: "GET HIRED ON EVIDENCE",
+    body: "Certification is the start. Your portfolio opens doors across our employer network.",
+    features: ["Introductions to relevant roles", "1:1 career matching", "Interview preparation on your own work"],
+    cta: "Join the talent network",
+    href: "/courses/certified-ai-engineer",
   },
 ];
 

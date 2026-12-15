@@ -18,7 +18,7 @@ beforeEach(() => {
 
 describe("submitAssessment", () => {
   it("scores on the server and stores answers with question ids", async () => {
-    const result = await submitAssessment({ answers: [2, 2, 2], turnstileToken: "tok" });
+    const result = await submitAssessment({ answers: [2, 2, 2, 2, 2, 2, 2], turnstileToken: "tok" });
     expect(result).toEqual({
       ok: true,
       data: { id: "resp_1", track: "AI Leadership", blurb: expect.any(String) },
@@ -27,9 +27,13 @@ describe("submitAssessment", () => {
       expect.objectContaining({
         data: {
           answers: [
-            { questionId: "usage", answerIndex: 2 },
-            { questionId: "goal", answerIndex: 2 },
-            { questionId: "technical", answerIndex: 2 },
+            { questionId: "weekly-use", answerIndex: 2 },
+            { questionId: "most-advanced", answerIndex: 2 },
+            { questionId: "unverified-answer", answerIndex: 2 },
+            { questionId: "code", answerIndex: 2 },
+            { questionId: "next-year", answerIndex: 2 },
+            { questionId: "accountable-for", answerIndex: 2 },
+            { questionId: "blocker", answerIndex: 2 },
           ],
           result: "AI Leadership",
         },
@@ -38,7 +42,7 @@ describe("submitAssessment", () => {
   });
 
   it("rejects tampered answers", async () => {
-    const result = await submitAssessment({ answers: [9, 9, 9], turnstileToken: "tok" });
+    const result = await submitAssessment({ answers: [9, 9, 9, 9, 9, 9, 9], turnstileToken: "tok" });
     expect(result.ok).toBe(false);
     expect(mocks.assessmentCreate).not.toHaveBeenCalled();
   });
@@ -46,7 +50,7 @@ describe("submitAssessment", () => {
   it("still returns the recommendation if saving fails", async () => {
     mocks.assessmentCreate.mockRejectedValue(new Error("db down"));
     vi.spyOn(console, "error").mockImplementation(() => {});
-    const result = await submitAssessment({ answers: [0, 0, 0], turnstileToken: "tok" });
+    const result = await submitAssessment({ answers: [0, 0, 0, 0, 0, 0, 0], turnstileToken: "tok" });
     expect(result).toEqual({ ok: true, data: { id: null, track: "AI Practitioner", blurb: expect.any(String) } });
   });
 });

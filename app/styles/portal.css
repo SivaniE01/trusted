@@ -261,6 +261,8 @@
   font-size: 12px;
   cursor: var(--cursor-pointer);
   transition: all 0.3s ease;
+  display: inline-block;
+  text-decoration: none;
 }
 
 .portal-card-btn:hover {

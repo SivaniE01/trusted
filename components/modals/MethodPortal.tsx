@@ -55,6 +55,7 @@ export function MethodPortal({ onClose }: { onClose: () => void }) {
             onSelect={goTo}
             onPrev={() => goTo(current - 1)}
             onNext={() => goTo(current + 1)}
+            onNavigate={onClose}
             closeButton={
               <Dialog.Close className="portal-close-btn" aria-label="Close 3D portal">
                 ×

@@ -71,7 +71,7 @@ describe("MobileMenu", () => {
 });
 
 describe("AssessmentModal", () => {
-  it("walks through 3 questions, scores on the server and links to the recommended course", async () => {
+  it("walks through 7 questions, scores on the server and links to the recommended course", async () => {
     mocks.submitAssessment.mockResolvedValue({
       ok: true,
       data: { id: "resp_9", track: "AI Leadership", blurb: "Translate your experience…" },
@@ -79,14 +79,25 @@ describe("AssessmentModal", () => {
     const user = userEvent.setup();
     render(<AssessmentModal onClose={() => {}} />);
 
-    expect(screen.getByText("1/3")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: /every day/i }));
-    expect(screen.getByText("2/3")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: /lead ai strategy/i }));
-    await user.click(screen.getByRole("button", { name: /i build with code/i }));
+    expect(screen.getByText("1/7")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /built into how i work/i }));
+    expect(screen.getByText("2/7")).toBeInTheDocument();
+    for (const answer of [
+      /shipped something using an api/i,
+      /build in checks/i,
+      /i write python/i,
+      /leading ai adoption/i,
+      /a team, a budget/i,
+      /getting buy-in/i,
+    ]) {
+      await user.click(screen.getByRole("button", { name: answer }));
+    }
 
     expect(await screen.findByRole("heading", { name: "AI Leadership" })).toBeInTheDocument();
-    expect(mocks.submitAssessment).toHaveBeenCalledWith({ answers: [2, 2, 2], turnstileToken: "test-token" });
+    expect(mocks.submitAssessment).toHaveBeenCalledWith({
+      answers: [2, 2, 2, 2, 2, 2, 2],
+      turnstileToken: "test-token",
+    });
 
     expect(screen.getByRole("link", { name: /view ai leadership/i })).toHaveAttribute("href", "/courses/ai-leadership");
   });
@@ -98,12 +109,20 @@ describe("AssessmentModal", () => {
     });
     const user = userEvent.setup();
     render(<AssessmentModal onClose={() => {}} />);
-    for (const answer of [/almost never/i, /work faster/i, /non-technical/i]) {
+    for (const answer of [
+      /rarely or never/i,
+      /asked a chatbot/i,
+      /use it\. it sounded/i,
+      /don't write code/i,
+      /getting more done/i,
+      /my own tasks/i,
+      /not knowing where/i,
+    ]) {
       await user.click(screen.getByRole("button", { name: answer }));
     }
     await waitFor(() => expect(screen.getByRole("button", { name: /retake/i })).toBeInTheDocument());
     await user.click(screen.getByRole("button", { name: /retake/i }));
-    expect(screen.getByText("1/3")).toBeInTheDocument();
+    expect(screen.getByText("1/7")).toBeInTheDocument();
   });
 });
 

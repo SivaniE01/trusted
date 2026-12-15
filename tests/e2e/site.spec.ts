@@ -99,9 +99,18 @@ test.describe("buying (needs the database)", () => {
       .getByRole("button", { name: /take the assessment/i })
       .click();
     const dialog = page.getByRole("dialog");
-    await dialog.getByRole("button", { name: /every day/i }).click();
-    await dialog.getByRole("button", { name: /lead ai strategy/i }).click(); // 2 + 2 + 1 = 5 → AI Leadership
-    await dialog.getByRole("button", { name: /comfortable with tools/i }).click();
+    // two "lead" votes (next-year, accountable-for) → AI Leadership
+    for (const answer of [
+      /built into how i work/i,
+      /built prompts or workflows/i,
+      /check it against a trusted source/i,
+      /read and tweak scripts/i,
+      /leading ai adoption/i,
+      /a team, a budget/i,
+      /not knowing where to start/i,
+    ]) {
+      await dialog.getByRole("button", { name: answer }).click();
+    }
     await dialog.getByRole("link", { name: "View AI Leadership" }).click({ timeout: 20_000 });
     await expect(page).toHaveURL(/\/courses\/ai-leadership$/);
   });

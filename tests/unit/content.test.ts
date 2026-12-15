@@ -4,32 +4,39 @@ import { formatPrice, programs } from "@/lib/content/programs";
 import { quizQuestions, scoreAssessment } from "@/lib/content/quiz";
 import { TRACKS } from "@/lib/content/tracks";
 
-describe("scoreAssessment (POC rules: ≤2 Practitioner, ≤4 Engineer, else Leadership)", () => {
+describe("scoreAssessment (answers: weekly-use, most-advanced, unverified-answer, code, next-year, accountable-for, blocker)", () => {
   it.each([
-    [[0, 0, 0], "AI Practitioner"],
-    [[1, 1, 0], "AI Practitioner"],
-    [[0, 0, 2], "AI Practitioner"],
-    [[1, 1, 1], "Certified AI Engineer"],
-    [[2, 2, 0], "Certified AI Engineer"],
-    [[2, 1, 2], "AI Leadership"],
-    [[2, 2, 2], "AI Leadership"],
+    [[0, 0, 0, 0, 0, 0, 0], "AI Practitioner"],
+    [[2, 2, 2, 2, 0, 0, 0], "AI Practitioner"], // technical but wants to work faster
+    [[1, 1, 1, 0, 1, 0, 1], "Python for AI"], // wants to build, doesn't code
+    [[1, 0, 1, 1, 1, 0, 0], "Python for AI"], // scripts a little, low level
+    [[1, 1, 1, 1, 1, 1, 1], "Certified AI Engineer"],
+    [[2, 2, 2, 2, 2, 1, 1], "Certified AI Engineer"],
+    [[1, 1, 0, 0, 2, 2, 0], "AI Leadership"],
+    [[2, 2, 2, 2, 2, 2, 2], "AI Leadership"],
   ])("%j → %s", (answers, track) => {
     expect(scoreAssessment(answers).track).toBe(track);
   });
 
-  it("always recommends a selectable track with a blurb", () => {
-    for (let a = 0; a <= 2; a++)
-      for (let b = 0; b <= 2; b++)
-        for (let c = 0; c <= 2; c++) {
-          const result = scoreAssessment([a, b, c]);
-          expect(TRACKS).toContain(result.track);
-          expect(result.blurb.length).toBeGreaterThan(10);
-        }
+  it("always recommends a selectable track with a blurb, and every course is reachable", () => {
+    const reached = new Set<string>();
+    const total = 3 ** quizQuestions.length;
+    for (let n = 0; n < total; n++) {
+      const answers = quizQuestions.map((_, i) => Math.floor(n / 3 ** i) % 3);
+      const result = scoreAssessment(answers);
+      expect(TRACKS).toContain(result.track);
+      expect(result.blurb.length).toBeGreaterThan(10);
+      reached.add(result.track);
+    }
+    expect([...reached].sort()).toEqual(
+      ["AI Leadership", "AI Practitioner", "Certified AI Engineer", "Python for AI"].sort(),
+    );
   });
 
-  it("has three questions with three answers each", () => {
-    expect(quizQuestions).toHaveLength(3);
+  it("has seven questions with three answers each and unique ids", () => {
+    expect(quizQuestions).toHaveLength(7);
     quizQuestions.forEach((q) => expect(q.answers).toHaveLength(3));
+    expect(new Set(quizQuestions.map((q) => q.id)).size).toBe(quizQuestions.length);
   });
 });
 

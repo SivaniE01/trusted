@@ -10,6 +10,8 @@ type Props = {
   onSelect?: (index: number) => void;
   onPrev?: () => void;
   onNext?: () => void;
+  /** Called when a card button is clicked (the modal closes itself, the link then does the navigating). */
+  onNavigate?: () => void;
 };
 
 /**
@@ -17,17 +19,14 @@ type Props = {
  * Shared by the MethodPortal modal (React-driven) and the cinematic PortalScroll scene (driven by CineScroll).
  * No "use client": it renders on the server inside PortalScroll and on the client inside MethodPortal.
  */
-export function PortalStage({ current, closeButton, onSelect, onPrev, onNext }: Props) {
+export function PortalStage({ current, closeButton, onSelect, onPrev, onNext, onNavigate }: Props) {
   const total = portalPillars.length;
   return (
     <div className="portal-3d-stage">
       {closeButton}
 
       <div className="portal-hud-header">
-        <span className="portal-badge">3D SPATIAL METHOD PORTAL</span>
-        <div className="portal-nav-hints">
-          <span>Scroll wheel, drag or arrows to rotate through 3D cards</span>
-        </div>
+        <span className="portal-badge">HOW THE ACADEMY WORKS</span>
       </div>
 
       <div className="portal-viewport">
@@ -55,9 +54,14 @@ export function PortalStage({ current, closeButton, onSelect, onPrev, onNext }: 
                   <span className="card-step">
                     {String(i + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
                   </span>
-                  <button type="button" className="portal-card-btn" tabIndex={i === current ? 0 : -1}>
+                  <a
+                    className="portal-card-btn"
+                    href={pillar.href}
+                    tabIndex={i === current ? 0 : -1}
+                    onClick={onNavigate}
+                  >
                     {pillar.cta}
-                  </button>
+                  </a>
                 </div>
               </div>
             </div>
